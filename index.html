@@ -15166,6 +15166,145 @@
       return stats;
     }
 
+    // ===== CAPEX & PROJECT BUDGET CONTROL (IO, AUC, BUDGET, ACTUAL) =====
+    function parseProjectIoAuc(rawIo) {
+      const s = String(rawIo == null ? '' : rawIo).trim();
+      if (!s || /^(-|—|tbd|pending|n\/a)/i.test(s)) return { ioNo: '', auc: '' };
+      const slash = s.indexOf('/');
+      if (slash > 0) {
+        return { ioNo: s.slice(0, slash).trim(), auc: s.slice(slash + 1).trim() };
+      }
+      return { ioNo: s, auc: '' };
+    }
+
+    function ensureProjectCapex(p) {
+      if (!p) return { ioNo: '', auc: '', budget: null, actualCost: null, includeInBudget: true };
+      const parsed = parseProjectIoAuc(p.io);
+      if (typeof p.ioNo !== 'string') p.ioNo = parsed.ioNo;
+      if (typeof p.auc !== 'string') p.auc = parsed.auc;
+      if (p.budget === undefined || p.budget === '') p.budget = null;
+      else if (p.budget !== null) {
+        const n = Number(p.budget);
+        p.budget = Number.isFinite(n) && n >= 0 ? n : null;
+      }
+      if (p.actualCost === undefined || p.actualCost === '') p.actualCost = null;
+      else if (p.actualCost !== null) {
+        const n = Number(p.actualCost);
+        p.actualCost = Number.isFinite(n) && n >= 0 ? n : null;
+      }
+      const w = ensureProjectWdp(p);
+      if (typeof w.includeInBudget !== 'boolean') w.includeInBudget = true;
+      return {
+        ioNo: p.ioNo,
+        auc: p.auc,
+        budget: p.budget,
+        actualCost: p.actualCost,
+        includeInBudget: w.includeInBudget
+      };
+    }
+
+    function syncProjectIoCombined(p) {
+      if (!p) return;
+      const ioNo = String(p.ioNo || '').trim();
+      const auc = String(p.auc || '').trim();
+      if (ioNo && auc) p.io = `${ioNo}/${auc}`;
+      else if (ioNo) p.io = ioNo;
+      else if (auc) p.io = auc;
+      else if (!p.io || /^\d/.test(String(p.io).trim())) p.io = 'TBD';
+    }
+
+    function wdpFmtBaht(val) {
+      if (val === null || val === undefined || !Number.isFinite(Number(val))) return '—';
+      const n = Math.round(Number(val));
+      const sign = n < 0 ? '-' : '';
+      return `${sign}฿${Math.abs(n).toLocaleString('en-US')}`;
+    }
+
+    function wdpFmtBahtSigned(val) {
+      if (val === null || val === undefined || !Number.isFinite(Number(val))) return '—';
+      const n = Math.round(Number(val));
+      const sign = n > 0 ? '+' : n < 0 ? '-' : '';
+      return `${sign}฿${Math.abs(n).toLocaleString('en-US')}`;
+    }
+
+    function wdpFmtBahtCompact(val) {
+      if (val === null || val === undefined || !Number.isFinite(Number(val))) return '—';
+      const n = Number(val);
+      const abs = Math.abs(n);
+      const sign = n < 0 ? '-' : '';
+      if (abs >= 1000000) return `${sign}฿${(abs / 1000000).toFixed(2)}M`;
+      return `${sign}฿${Math.round(abs).toLocaleString('en-US')}`;
+    }
+
+    function wdpParseNumInput(str) {
+      const cleaned = String(str == null ? '' : str).replace(/[฿,\s]/g, '');
+      if (!cleaned) return null;
+      const n = parseFloat(cleaned);
+      return Number.isFinite(n) && n >= 0 ? n : null;
+    }
+
+    function calcCapexStats() {
+      let totalBudget = 0;
+      let totalActual = 0;
+      let matchedBudget = 0;
+      let matchedActual = 0;
+      let budgetedCount = 0;
+      let matchedCount = 0;
+      let ioCount = 0;
+      const chartItems = [];
+
+      P.forEach((p, idx) => {
+        const cap = ensureProjectCapex(p);
+        if (cap.ioNo || cap.auc) ioCount++;
+        const hasBud = cap.budget !== null && cap.budget > 0;
+        const hasAct = cap.actualCost !== null && cap.actualCost >= 0;
+        if (hasBud) {
+          budgetedCount++;
+          if (cap.includeInBudget) {
+            totalBudget += cap.budget;
+            chartItems.push({
+              idx,
+              label: (wdpDisplayNum(p.num) !== '—' ? `#${wdpDisplayNum(p.num)} ` : '') + wdpCleanName(p.name).slice(0, 18),
+              fullName: wdpCleanName(p.name),
+              budget: cap.budget,
+              actual: hasAct ? cap.actualCost : 0
+            });
+          }
+        }
+        if (hasAct && cap.includeInBudget) totalActual += cap.actualCost;
+        if (hasBud && hasAct && cap.includeInBudget) {
+          matchedBudget += cap.budget;
+          matchedActual += cap.actualCost;
+          matchedCount++;
+        }
+      });
+
+      const matchedDiff = matchedBudget > 0 ? (matchedActual - matchedBudget) : null;
+      const variancePct = matchedBudget > 0 ? Math.round(((matchedActual - matchedBudget) / matchedBudget) * 1000) / 10 : null;
+      return {
+        totalBudget,
+        totalActual,
+        matchedBudget,
+        matchedActual,
+        matchedDiff,
+        variancePct,
+        budgetedCount,
+        matchedCount,
+        ioCount,
+        chartItems
+      };
+    }
+
+    function wdpSyncKpi4FromCapex() {
+      const stats = calcCapexStats();
+      const kpi4 = (WDP.kpis || []).find(k => k.type === 'budget') || WDP.kpis?.[3];
+      if (typeof WDP.syncKpi4 !== 'boolean') WDP.syncKpi4 = true;
+      if (WDP.syncKpi4 && kpi4 && stats.variancePct !== null) {
+        kpi4.actual = stats.variancePct;
+      }
+      return stats;
+    }
+
     function wdpSyncIdpFromMetrics() {
       if (!WDP.syncIdp) return;
       (WDP.competencies || []).forEach(c => {
@@ -15224,6 +15363,7 @@
 
     function updateWdpSidebarBadge() {
       wdpSyncKpi1FromDocs();
+      wdpSyncKpi4FromCapex();
       const score = wdpCalcOverallScore();
       const sbPill = document.getElementById('sb-wdp-score');
       if (sbPill) sbPill.textContent = score.toFixed(2);
@@ -15245,11 +15385,30 @@
           renderWdpGaugeChart(wdpCalcOverallScore());
           renderWdpKpiBarChart();
         } else if (tabId === 'wdp-tab-projects') {
-          renderWdpDocStageChart(calcAllDocStats());
+          if (wdpProjSubTab === 'capex') renderWdpCapexChart(calcCapexStats());
+          else renderWdpDocStageChart(calcAllDocStats());
         } else if (tabId === 'wdp-tab-idp') {
           renderWdpRadarChart();
         }
       }, 20);
+    }
+
+    function switchWdpProjSubTab(sub) {
+      wdpProjSubTab = sub === 'capex' ? 'capex' : 'docs';
+      document.getElementById('wdp-subbtn-docs')?.classList.toggle('active', wdpProjSubTab === 'docs');
+      document.getElementById('wdp-subbtn-capex')?.classList.toggle('active', wdpProjSubTab === 'capex');
+      document.getElementById('wdp-proj-panel-docs')?.classList.toggle('active', wdpProjSubTab === 'docs');
+      document.getElementById('wdp-proj-panel-capex')?.classList.toggle('active', wdpProjSubTab === 'capex');
+      setTimeout(() => {
+        if (wdpProjSubTab === 'capex') renderWdpCapexChart(calcCapexStats());
+        else renderWdpDocStageChart(calcAllDocStats());
+      }, 20);
+    }
+
+    function openWdpCapexView() {
+      gotoView('wdp');
+      switchWdpTab('wdp-tab-projects');
+      switchWdpProjSubTab('capex');
     }
 
     function toggleWdpEditMode() {
@@ -15281,9 +15440,11 @@
 
     function renderWdpAll() {
       const docStats = wdpSyncKpi1FromDocs();
+      const capexStats = wdpSyncKpi4FromCapex();
       wdpSyncIdpFromMetrics();
       const overall = wdpCalcOverallScore();
       const tier = wdpTierInfo(overall);
+      const kpi4 = (WDP.kpis || []).find(k => k.type === 'budget') || WDP.kpis?.[3];
 
       const sbPill = document.getElementById('sb-wdp-score');
       if (sbPill) sbPill.textContent = overall.toFixed(2);
@@ -15306,6 +15467,11 @@
       setTxt('wdp-headerProjectsSub', `${docStats.includedProjects} คิดใน KPI`);
       setTxt('wdp-headerTrainingHrs', `${WDP.trainingHours}h`);
       setTxt('wdp-sidebarSyncNote', `อ้างอิงจาก List ด้านซ้ายเท่านั้น (${P.length})`);
+      setTxt('wdp-subBadgeDocs', docStats.compliancePct.toFixed(1) + '%');
+      if (kpi4) {
+        const kv = Number(kpi4.actual) || 0;
+        setTxt('wdp-subBadgeCapex', `${kv > 0 ? '+' : ''}${kv.toFixed(1)}%`);
+      }
 
       const gScore = document.getElementById('wdp-gaugeScoreText');
       const gTier = document.getElementById('wdp-gaugeTierBadge');
@@ -15317,9 +15483,10 @@
         gTier.style.borderColor = tier.border;
       }
 
-      renderWdpOverview();
-      renderWdpKpiCards(docStats);
+      renderWdpOverview(capexStats);
+      renderWdpKpiCards(docStats, capexStats);
       renderWdpProjectsTab(docStats);
+      renderWdpCapexTab(capexStats);
       renderWdpIdpTab();
       renderWdpCareerTab();
 
@@ -15330,14 +15497,16 @@
         renderWdpKpiBarChart();
       }
       if (printing || (viewVisible && wdpActiveTab === 'wdp-tab-projects')) {
-        renderWdpDocStageChart(docStats);
+        if (printing || wdpProjSubTab === 'docs') renderWdpDocStageChart(docStats);
+        if (printing || wdpProjSubTab === 'capex') renderWdpCapexChart(capexStats);
       }
       if (printing || (viewVisible && wdpActiveTab === 'wdp-tab-idp')) {
         renderWdpRadarChart();
       }
     }
 
-    function renderWdpOverview() {
+    function renderWdpOverview(capexStats) {
+      const capStats = capexStats || calcCapexStats();
       const sumEl = document.getElementById('wdp-overviewKpiSummary');
       if (sumEl) {
         sumEl.innerHTML = WDP.kpis.map(k => {
@@ -15367,10 +15536,17 @@
         const sc = wdpCalcKpiScore(kpi4);
         const ti = wdpTierInfo(sc);
         const pctPos = Math.max(2, Math.min(98, ((val + 3) / 6) * 100));
+        const capMeta = capStats.totalBudget > 0
+          ? `งบ ${wdpFmtBahtCompact(capStats.totalBudget)} • ใช้จริง ${wdpFmtBahtCompact(capStats.totalActual)}`
+          : `มีเลข IO/AUC ${capStats.ioCount} โปรเจกต์`;
         budEl.innerHTML = `
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-            <span style="font-size:12.5px;font-weight:700;color:var(--t1);">${wdpEsc(kpi4.code)}: ${wdpEsc(kpi4.shortTitle || kpi4.title)} <span style="font-weight:500;color:var(--t3);">(${kpi4.weight}%)</span></span>
+            <div>
+              <span style="font-size:12.5px;font-weight:700;color:var(--t1);">${wdpEsc(kpi4.code)}: ${wdpEsc(kpi4.shortTitle || kpi4.title)}</span>
+              <span style="font-size:11px;color:var(--t3);margin-left:6px;">(${capMeta})</span>
+            </div>
             <div style="display:flex;align-items:center;gap:7px;">
+              <button type="button" class="wdp-link-btn wdp-no-print" style="font-size:11px;" onclick="openWdpCapexView()">งบ &amp; IO/AUC →</button>
               <span class="wdp-num" style="font-size:14px;font-weight:800;color:${ti.color};">${val > 0 ? '+' : ''}${val.toFixed(1)}%</span>
               <span class="wdp-score-chip" style="color:${ti.color};background:${ti.bg};border:1px solid ${ti.border};">R${sc.toFixed(2)} • ${ti.short}</span>
             </div>
@@ -15384,7 +15560,8 @@
       }
     }
 
-    function renderWdpKpiCards(docStats) {
+    function renderWdpKpiCards(docStats, capexStats) {
+      const capStats = capexStats || calcCapexStats();
       const container = document.getElementById('wdp-kpiCardsContainer');
       if (!container) return;
       const started = P.filter(p => (parseInt(p.pct, 10) || 0) > 0 || (p.start && String(p.start).trim() !== '' && String(p.start).trim() !== '—'));
@@ -15396,6 +15573,8 @@
         const ti = wdpTierInfo(sc);
         const isBudget = k.type === 'budget';
         const isDocSynced = k.linkedToDocs && WDP.syncKpi1;
+        const isCapexSynced = isBudget && WDP.syncKpi4 && capStats.matchedBudget > 0;
+        const sliderLocked = isDocSynced || isCapexSynced;
         const actualStr = isBudget
           ? `${k.actual > 0 ? '+' : ''}${Number(k.actual).toFixed(1)}%`
           : `${Number(k.actual).toFixed(1)}%`;
@@ -15408,13 +15587,22 @@
           liveLinkRow = `
             <div class="wdp-kpi-meta-link">
               <span style="color:var(--blue);font-weight:600;">${isDocSynced ? `🔗 ซิงก์สด: ${docStats.doneDocs}/${docStats.applicableDocs} เอกสาร (${docStats.includedProjects}/${P.length} โปรเจกต์)` : '🔓 โหมดกรอกเอง'}</span>
-              <button type="button" class="wdp-link-btn wdp-no-print" onclick="switchWdpTab('wdp-tab-projects')">ดูตารางเอกสาร →</button>
+              <button type="button" class="wdp-link-btn wdp-no-print" onclick="switchWdpTab('wdp-tab-projects'); switchWdpProjSubTab('docs');">ดูตารางเอกสาร →</button>
             </div>`;
         } else if (idx === 1) {
           liveLinkRow = `
             <div class="wdp-kpi-meta-link">
               <span>📊 List ด้านซ้าย (${P.length}): คืบหน้าเฉลี่ย <strong>${avgPct}%</strong> • ใกล้เสร็จ ≥85%: <strong>${highPctCnt}</strong></span>
               <button type="button" class="wdp-link-btn wdp-no-print" onclick="gotoView('tl')">ดู Gantt →</button>
+            </div>`;
+        } else if (isBudget) {
+          const capText = capStats.matchedBudget > 0
+            ? `${isCapexSynced ? '🔗 ซิงก์สด' : '🔓 กรอกเอง'}: งบ ${wdpFmtBahtCompact(capStats.totalBudget)} • ใช้จริง ${wdpFmtBahtCompact(capStats.totalActual)} (${capStats.matchedCount} โปรเจกต์)`
+            : `💰 มีเลข IO/AUC ${capStats.ioCount} โปรเจกต์ • กรอก Budget & ใช้จริงเพื่อซิงก์สด`;
+          liveLinkRow = `
+            <div class="wdp-kpi-meta-link">
+              <span style="color:${isCapexSynced ? 'var(--blue)' : 'var(--t3)'};font-weight:${isCapexSynced ? '600' : '500'};">${capText}</span>
+              <button type="button" class="wdp-link-btn wdp-no-print" onclick="openWdpCapexView()">จัดการงบ &amp; IO/AUC →</button>
             </div>`;
         }
 
@@ -15458,10 +15646,10 @@
 
             <div class="wdp-edit-only wdp-slider-box">
               <div style="display:flex;align-items:center;justify-content:space-between;font-size:11px;color:var(--t2);">
-                <span>ค่า Actual ${isDocSynced ? '(ปิด Sync เอกสารเพื่อปรับมือ)' : ''}</span>
-                <input type="number" min="${sliderMin}" max="${sliderMax}" step="${sliderStep}" value="${k.actual}" ${isDocSynced ? 'disabled' : ''} class="wdp-inline-input wdp-num" style="width:72px;padding:2px 6px;text-align:right;font-weight:700;" oninput="onWdpKpiValueChange(${idx}, this.value)">
+                <span>ค่า Actual ${sliderLocked ? '(ปิด Sync เพื่อปรับมือ)' : ''}</span>
+                <input type="number" min="${sliderMin}" max="${sliderMax}" step="${sliderStep}" value="${k.actual}" ${sliderLocked ? 'disabled' : ''} class="wdp-inline-input wdp-num" style="width:72px;padding:2px 6px;text-align:right;font-weight:700;" oninput="onWdpKpiValueChange(${idx}, this.value)">
               </div>
-              <input type="range" min="${sliderMin}" max="${sliderMax}" step="${sliderStep}" value="${k.actual}" ${isDocSynced ? 'disabled' : ''} oninput="onWdpKpiValueChange(${idx}, this.value)">
+              <input type="range" min="${sliderMin}" max="${sliderMax}" step="${sliderStep}" value="${k.actual}" ${sliderLocked ? 'disabled' : ''} oninput="onWdpKpiValueChange(${idx}, this.value)">
             </div>
 
             <div class="wdp-evidence-line">
@@ -15529,13 +15717,13 @@
       if (!tbody) return;
 
       const q = wdpProjectSearch.trim().toLowerCase();
-      const rows = P.map((p, idx) => ({ p, idx, w: ensureProjectWdp(p), pct: parseInt(p.pct, 10) || 0 })).filter(({ p, w, pct }) => {
+      const rows = P.map((p, idx) => ({ p, idx, w: ensureProjectWdp(p), cap: ensureProjectCapex(p), pct: parseInt(p.pct, 10) || 0 })).filter(({ p, w, cap, pct }) => {
         if (wdpProjectFilter === 'KPI' && !w.includeInKpi) return false;
         if (wdpProjectFilter === 'DONE' && pct < 85) return false;
         if (wdpProjectFilter === 'ACTIVE' && (pct === 0 || pct >= 85)) return false;
         if (wdpProjectFilter === 'WAIT' && pct > 0) return false;
         if (!q) return true;
-        const hay = `${p.num || ''} ${wdpCleanName(p.name)} ${w.remark || ''} ${p.status || ''}`.toLowerCase();
+        const hay = `${p.num || ''} ${wdpCleanName(p.name)} ${cap.ioNo} ${cap.auc} ${w.remark || ''} ${p.status || ''}`.toLowerCase();
         return hay.includes(q);
       });
 
@@ -15544,13 +15732,14 @@
         return;
       }
 
-      tbody.innerHTML = rows.map(({ p, idx, w, pct }) => {
+      tbody.innerHTML = rows.map(({ p, idx, w, cap, pct }) => {
         const st = calcProjectDocStats(p);
         const pctBadge = st.pct === null
           ? `<span class="wdp-score-chip" style="background:var(--wdp-pill-bg);color:var(--t3);">N/A</span>`
           : `<span class="wdp-score-chip" style="color:${st.pct >= 95 ? '#059669' : st.pct >= 80 ? '#2563EB' : '#D97706'};background:${st.pct >= 95 ? 'var(--green-s)' : st.pct >= 80 ? 'var(--blue-s)' : 'var(--amber-s)'};">${st.done}/${st.applicable} (${Math.round(st.pct)}%)</span>`;
         const typeDotColor = p.type === 'Machine' ? '#3B82F6' : '#8B5CF6';
-        const statusTooltip = p.status ? `สถานะ: ${p.status}` : 'คลิกเพื่อเปิด Project Detail';
+        const capHint = (cap.ioNo || cap.budget) ? ` | IO: ${cap.ioNo || '-'} | Budget: ${cap.budget ? wdpFmtBaht(cap.budget) : '-'}` : '';
+        const statusTooltip = (p.status ? `สถานะ: ${p.status}` : 'คลิกเพื่อเปิด Project Detail') + capHint;
 
         const docCells = WDP_DOC_KEYS.map(k => {
           const val = w.docs[k];
@@ -15571,7 +15760,10 @@
             <td class="wdp-sticky-col">
               <div class="wdp-proj-link" onclick="wdpOpenProjectDetail(${idx})" title="${wdpEsc(statusTooltip)}">
                 <span class="wdp-proj-name">${wdpEsc(wdpCleanName(p.name))}</span>
-                <span class="wdp-proj-type-dot" style="background:${typeDotColor};" title="${wdpEsc(p.type || '')}"></span>
+                <div style="display:flex;align-items:center;gap:5px;flex-shrink:0;">
+                  ${cap.ioNo ? `<span class="wdp-io-micro" title="IO: ${wdpEsc(cap.ioNo)}${cap.auc ? ' / AUC: ' + wdpEsc(cap.auc) : ''}">${wdpEsc(cap.ioNo)}</span>` : ''}
+                  <span class="wdp-proj-type-dot" style="background:${typeDotColor};" title="${wdpEsc(p.type || '')}"></span>
+                </div>
               </div>
             </td>
             <td style="text-align:center;">
@@ -15584,6 +15776,284 @@
             </td>
           </tr>`;
       }).join('');
+    }
+
+    // ===== CAPEX & BUDGET CONTROL TAB RENDERING =====
+    function wdpCapexVarBadgeHtml(budget, actualCost) {
+      if (budget === null || budget <= 0 || actualCost === null) {
+        return `<span class="wdp-score-chip" style="background:var(--wdp-pill-bg);color:var(--t3);">—</span>`;
+      }
+      const varPct = ((actualCost - budget) / budget) * 100;
+      const sc = wdpScoreFromBudget(varPct);
+      const ti = wdpTierInfo(sc);
+      return `<span class="wdp-score-chip" style="color:${ti.color};background:${ti.bg};border:1px solid ${ti.border};">${varPct > 0 ? '+' : ''}${varPct.toFixed(1)}%</span>`;
+    }
+
+    function renderWdpCapexSummaryAndFooter(capStats) {
+      const syncCb = document.getElementById('wdp-syncKpi4Checkbox');
+      if (syncCb) syncCb.checked = !!WDP.syncKpi4;
+
+      const setTxt = (id, v, title) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = v;
+        if (title !== undefined) el.title = title;
+      };
+      setTxt('wdp-capexTotalBudget', wdpFmtBahtCompact(capStats.totalBudget), wdpFmtBaht(capStats.totalBudget));
+      setTxt('wdp-capexTotalActual', wdpFmtBahtCompact(capStats.totalActual), wdpFmtBaht(capStats.totalActual));
+
+      const diffEl = document.getElementById('wdp-capexTotalDiff');
+      if (diffEl) {
+        if (capStats.matchedDiff === null) {
+          diffEl.textContent = '—';
+          diffEl.style.color = 'var(--t3)';
+        } else {
+          diffEl.textContent = (capStats.matchedDiff > 0 ? '+' : '') + wdpFmtBahtCompact(capStats.matchedDiff);
+          diffEl.title = wdpFmtBahtSigned(capStats.matchedDiff);
+          diffEl.style.color = capStats.matchedDiff <= 0 ? '#059669' : '#DC2626';
+        }
+      }
+
+      const varEl = document.getElementById('wdp-capexVariancePct');
+      if (varEl) {
+        if (capStats.variancePct === null) {
+          varEl.textContent = '—';
+          varEl.style.color = 'var(--t3)';
+        } else {
+          varEl.textContent = `${capStats.variancePct > 0 ? '+' : ''}${capStats.variancePct.toFixed(1)}%`;
+          varEl.style.color = capStats.variancePct <= 0 ? '#059669' : '#DC2626';
+        }
+      }
+
+      const tfoot = document.getElementById('wdp-capexTableFoot');
+      if (tfoot) {
+        const diffColor = capStats.matchedDiff === null ? 'var(--t3)' : capStats.matchedDiff <= 0 ? '#059669' : '#DC2626';
+        tfoot.innerHTML = `
+          <tr>
+            <td class="wdp-no-print"></td>
+            <td></td>
+            <td class="wdp-sticky-col">รวม CAPEX ที่คิดใน KPI 4 (${capStats.budgetedCount} โปรเจกต์มีงบ • ${capStats.ioCount} มี IO/AUC)</td>
+            <td></td>
+            <td></td>
+            <td class="wdp-num" style="text-align:right;">${wdpFmtBaht(capStats.totalBudget)}</td>
+            <td class="wdp-num" style="text-align:right;color:var(--blue);">${wdpFmtBaht(capStats.totalActual)}</td>
+            <td class="wdp-num" style="text-align:right;color:${diffColor};">${wdpFmtBahtSigned(capStats.matchedDiff)}</td>
+            <td style="text-align:center;">${wdpCapexVarBadgeHtml(capStats.matchedBudget, capStats.matchedBudget > 0 ? capStats.matchedActual : null)}</td>
+          </tr>`;
+      }
+    }
+
+    function renderWdpCapexTab(capexStats) {
+      const capStats = capexStats || calcCapexStats();
+      renderWdpCapexSummaryAndFooter(capStats);
+
+      const tbody = document.getElementById('wdp-capexTableBody');
+      if (!tbody) return;
+
+      const q = wdpCapexSearch.trim().toLowerCase();
+      const rows = P.map((p, idx) => {
+        const cap = ensureProjectCapex(p);
+        const hasBud = cap.budget !== null && cap.budget > 0;
+        const hasAct = cap.actualCost !== null && cap.actualCost >= 0;
+        const varPct = (hasBud && hasAct) ? ((cap.actualCost - cap.budget) / cap.budget) * 100 : null;
+        return { p, idx, cap, hasBud, hasAct, varPct };
+      }).filter(({ p, cap, hasBud, varPct }) => {
+        if (wdpCapexFilter === 'HAS_BUDGET' && !hasBud) return false;
+        if (wdpCapexFilter === 'HAS_IO' && !cap.ioNo && !cap.auc) return false;
+        if (wdpCapexFilter === 'SAVING' && (varPct === null || varPct > 0)) return false;
+        if (wdpCapexFilter === 'OVER' && (varPct === null || varPct <= 0)) return false;
+        if (!q) return true;
+        const hay = `${p.num || ''} ${wdpCleanName(p.name)} ${cap.ioNo} ${cap.auc} ${p.io || ''}`.toLowerCase();
+        return hay.includes(q);
+      });
+
+      if (rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;padding:24px;color:var(--t3);">ไม่พบโปรเจกต์ที่ตรงกับเงื่อนไข</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map(({ p, idx, cap, hasBud, hasAct }) => {
+        const diff = (hasBud && hasAct) ? (cap.actualCost - cap.budget) : null;
+        const diffColor = diff === null ? 'var(--t4)' : diff <= 0 ? '#059669' : '#DC2626';
+        const budStr = cap.budget !== null ? Math.round(cap.budget).toLocaleString('en-US') : '';
+        const actStr = cap.actualCost !== null ? Math.round(cap.actualCost).toLocaleString('en-US') : '';
+        const typeDotColor = p.type === 'Machine' ? '#3B82F6' : '#8B5CF6';
+
+        return `
+          <tr class="${cap.includeInBudget ? '' : 'wdp-row-excluded'}">
+            <td style="text-align:center;" class="wdp-no-print">
+              <input type="checkbox" ${cap.includeInBudget ? 'checked' : ''} style="width:14px;height:14px;accent-color:#2563EB;cursor:pointer;" title="คิดโปรเจกต์นี้ใน KPI 4" onchange="toggleWdpCapexInclude(${idx}, this.checked)">
+            </td>
+            <td class="wdp-proj-num-cell">${wdpEsc(wdpDisplayNum(p.num))}</td>
+            <td class="wdp-sticky-col">
+              <div class="wdp-proj-link" onclick="wdpOpenProjectDetail(${idx})" title="คลิกเพื่อเปิด Project Detail">
+                <span class="wdp-proj-name" style="max-width:250px;">${wdpEsc(wdpCleanName(p.name))}</span>
+                <span class="wdp-proj-type-dot" style="background:${typeDotColor};"></span>
+              </div>
+            </td>
+            <td>
+              <input type="text" class="wdp-capex-input" value="${wdpEsc(cap.ioNo)}" placeholder="เลข IO..." oninput="onWdpCapexFieldInput(${idx}, 'ioNo', this.value)">
+            </td>
+            <td>
+              <input type="text" class="wdp-capex-input" value="${wdpEsc(cap.auc)}" placeholder="เลข AUC..." oninput="onWdpCapexFieldInput(${idx}, 'auc', this.value)">
+            </td>
+            <td>
+              <input type="text" inputmode="decimal" class="wdp-capex-input wdp-capex-num-input" value="${wdpEsc(budStr)}" placeholder="0" oninput="onWdpCapexFieldInput(${idx}, 'budget', this.value)" onblur="onWdpCapexNumBlur(this, ${idx}, 'budget')">
+            </td>
+            <td>
+              <input type="text" inputmode="decimal" class="wdp-capex-input wdp-capex-num-input" value="${wdpEsc(actStr)}" placeholder="0" oninput="onWdpCapexFieldInput(${idx}, 'actualCost', this.value)" onblur="onWdpCapexNumBlur(this, ${idx}, 'actualCost')">
+            </td>
+            <td id="wdp-capex-diff-${idx}" class="wdp-num" style="text-align:right;font-weight:700;color:${diffColor};">${wdpFmtBahtSigned(diff)}</td>
+            <td id="wdp-capex-var-${idx}" style="text-align:center;">${wdpCapexVarBadgeHtml(cap.budget, cap.actualCost)}</td>
+          </tr>`;
+      }).join('');
+    }
+
+    function onWdpCapexFieldInput(pIdx, field, val) {
+      const p = P[pIdx];
+      if (!p) return;
+      ensureProjectCapex(p);
+      if (field === 'ioNo' || field === 'auc') {
+        p[field] = String(val || '').trim();
+        syncProjectIoCombined(p);
+      } else if (field === 'budget' || field === 'actualCost') {
+        p[field] = wdpParseNumInput(val);
+      }
+
+      // Live update ONLY this row's diff & variance cells (zero focus loss)
+      const diff = (p.budget > 0 && p.actualCost !== null) ? (p.actualCost - p.budget) : null;
+      const diffEl = document.getElementById(`wdp-capex-diff-${pIdx}`);
+      if (diffEl) {
+        diffEl.textContent = wdpFmtBahtSigned(diff);
+        diffEl.style.color = diff === null ? 'var(--t4)' : diff <= 0 ? '#059669' : '#DC2626';
+      }
+      const varEl = document.getElementById(`wdp-capex-var-${pIdx}`);
+      if (varEl) varEl.innerHTML = wdpCapexVarBadgeHtml(p.budget, p.actualCost);
+
+      // Update CAPEX summary, KPI 4, scores, chart, and Overview table
+      const capStats = wdpSyncKpi4FromCapex();
+      const overall = wdpCalcOverallScore();
+      const kpi4 = (WDP.kpis || []).find(k => k.type === 'budget') || WDP.kpis?.[3];
+      renderWdpCapexSummaryAndFooter(capStats);
+      renderWdpCapexChart(capStats);
+      const sbPill = document.getElementById('sb-wdp-score');
+      if (sbPill) sbPill.textContent = overall.toFixed(2);
+      const topScore = document.getElementById('wdp-topBarScore');
+      if (topScore) topScore.textContent = overall.toFixed(2);
+      const hOverall = document.getElementById('wdp-headerOverallScore');
+      if (hOverall) hOverall.textContent = overall.toFixed(2);
+      if (kpi4) {
+        const kv = Number(kpi4.actual) || 0;
+        const badgeEl = document.getElementById('wdp-subBadgeCapex');
+        if (badgeEl) badgeEl.textContent = `${kv > 0 ? '+' : ''}${kv.toFixed(1)}%`;
+      }
+      renderWdpOverview(capStats);
+      renderWdpKpiCards(calcAllDocStats(), capStats);
+      buildOverview();
+      persistWdpLocalAndCloud(false);
+    }
+
+    function onWdpCapexNumBlur(el, pIdx, field) {
+      const p = P[pIdx];
+      if (!p || !el) return;
+      const v = p[field];
+      el.value = (v !== null && v !== undefined && Number.isFinite(v)) ? Math.round(v).toLocaleString('en-US') : '';
+    }
+
+    function toggleWdpCapexInclude(pIdx, checked) {
+      if (!P[pIdx]) return;
+      ensureProjectCapex(P[pIdx]);
+      P[pIdx].wdp.includeInBudget = !!checked;
+      renderWdpAll();
+      persistWdpLocalAndCloud(false);
+    }
+
+    function toggleWdpSyncKpi4(checked) {
+      WDP.syncKpi4 = !!checked;
+      renderWdpAll();
+      persistWdpLocalAndCloud(false);
+      showWdpToast(checked ? 'เปิด Sync งบ CAPEX เข้า KPI 4' : 'ปิด Sync งบ CAPEX เข้า KPI 4 แล้ว');
+    }
+
+    function onWdpCapexSearch(val) {
+      wdpCapexSearch = val || '';
+      renderWdpCapexTab(calcCapexStats());
+    }
+
+    function setWdpCapexFilter(filter) {
+      wdpCapexFilter = filter;
+      document.querySelectorAll('#wdp-capexFilterPills .wdp-pill').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-filter') === filter);
+      });
+      renderWdpCapexTab(calcCapexStats());
+    }
+
+    function renderWdpCapexChart(capStats) {
+      const canvas = document.getElementById('wdp-capexChart');
+      const emptyEl = document.getElementById('wdp-capexChartEmpty');
+      if (!canvas) return;
+      const items = (capStats && capStats.chartItems) ? capStats.chartItems : [];
+      if (items.length === 0 || typeof Chart === 'undefined') {
+        if (wdpCharts.capex) { wdpCharts.capex.destroy(); wdpCharts.capex = null; }
+        canvas.style.display = 'none';
+        if (emptyEl) emptyEl.style.display = 'flex';
+        return;
+      }
+
+      canvas.style.display = 'block';
+      if (emptyEl) emptyEl.style.display = 'none';
+      if (wdpCharts.capex) { wdpCharts.capex.destroy(); wdpCharts.capex = null; }
+      const isDark = wdpIsDarkChart();
+      const textCol = isDark ? '#CBD5E1' : '#334155';
+      const gridCol = isDark ? 'rgba(148,163,184,0.12)' : 'rgba(15,23,42,0.08)';
+
+      wdpCharts.capex = new Chart(canvas, {
+        type: 'bar',
+        data: {
+          labels: items.map(it => it.label),
+          datasets: [
+            {
+              label: 'Budget (฿)',
+              data: items.map(it => it.budget),
+              backgroundColor: 'rgba(148, 163, 184, 0.55)',
+              borderRadius: 4,
+              maxBarThickness: 22
+            },
+            {
+              label: 'ใช้จริง (฿)',
+              data: items.map(it => it.actual),
+              backgroundColor: items.map(it => it.actual > it.budget ? '#EF4444' : '#10B981'),
+              borderRadius: 4,
+              maxBarThickness: 22
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: { duration: 240 },
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: { color: textCol, font: { size: 9.5 }, callback: v => v >= 1000000 ? (v / 1000000).toFixed(1) + 'M' : v >= 1000 ? (v / 1000) + 'k' : v },
+              grid: { color: gridCol }
+            },
+            x: {
+              ticks: { color: textCol, font: { size: 10 } },
+              grid: { display: false }
+            }
+          },
+          plugins: {
+            legend: { position: 'right', labels: { color: textCol, boxWidth: 10, font: { size: 10 } } },
+            tooltip: {
+              callbacks: {
+                title: ctx => items[ctx[0].dataIndex]?.fullName || '',
+                label: ctx => ` ${ctx.dataset.label}: ${wdpFmtBaht(ctx.raw)}`
+              }
+            }
+          }
+        }
+      });
     }
 
     function toggleWdpProjectInclude(pIdx, checked) {
