@@ -5527,7 +5527,6 @@
       letter-spacing: 0.02em;
     }
     .wdp-docs-table td { padding: 7px 4px; }
-    .wdp-docs-table .wdp-proj-name { max-width: 240px; }
     .wdp-table tbody tr { border-bottom: 1px solid var(--wdp-border); transition: background 0.12s ease; }
     .wdp-table tbody tr:hover { background: var(--row-hover); }
     .wdp-table tbody tr.wdp-row-excluded { opacity: 0.56; }
@@ -5554,11 +5553,11 @@
     .wdp-proj-name {
       font-weight: 600;
       color: var(--t1);
-      line-height: 1.3;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 320px;
+      line-height: 1.35;
+      white-space: normal;
+      word-break: break-word;
+      flex: 1;
+      min-width: 0;
     }
     .wdp-proj-link:hover .wdp-proj-name { color: var(--blue); text-decoration: underline; }
     .wdp-proj-type-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
@@ -17179,9 +17178,9 @@
               <input type="checkbox" class="wdp-check" ${cap.includeInBudget ? 'checked' : ''} title="คิดโปรเจกต์นี้ใน KPI 4" onchange="toggleWdpCapexInclude(${idx}, this.checked)">
             </td>
             <td class="wdp-proj-num-cell">${wdpEsc(wdpDisplayNum(p.num))}</td>
-            <td class="wdp-sticky-col" style="max-width:240px;">
+            <td class="wdp-sticky-col" style="min-width:200px;">
               <div class="wdp-proj-link" onclick="wdpOpenProjectDetail(${idx})" title="${wdpEsc(wdpCleanName(p.name))} — คลิกเพื่อเปิด Project Detail">
-                <span class="wdp-proj-name" style="max-width:none;flex:1;min-width:0;">${wdpEsc(wdpCleanName(p.name))}</span>
+                <span class="wdp-proj-name">${wdpEsc(wdpCleanName(p.name))}</span>
                 <span class="wdp-proj-type-dot" style="background:${typeDotColor};"></span>
               </div>
             </td>
