@@ -4377,20 +4377,30 @@
 
             <!-- 2-Column Focused Analytics -->
             <div class="wdp-grid-12">
-              <!-- Left 5 cols: Gauge + 4-Row KPI Scorecard -->
+              <!-- Left 5 cols: Spider Chart + 4-Row KPI Scorecard -->
               <div class="wdp-col-5 wdp-card wdp-avoid-break">
-                <div class="wdp-card-head">
+                <div class="wdp-card-head" style="margin-bottom:6px;">
                   <h2 class="wdp-card-title">สรุปคะแนนประเมิน Part A (100%)</h2>
                   <button type="button" class="wdp-link-btn wdp-no-print" onclick="switchWdpTab('wdp-tab-kpis')">รายละเอียด KPI →</button>
                 </div>
 
-                <div class="wdp-gauge-wrap">
-                  <canvas id="wdp-overallGaugeChart"></canvas>
-                  <div id="wdp-overallGaugeFallback" class="wdp-svg-fallback"></div>
-                  <div class="wdp-gauge-center">
-                    <span id="wdp-gaugeScoreText" class="wdp-gauge-num wdp-num">4.06</span>
-                    <span id="wdp-gaugeTierBadge" class="wdp-tier-pill">Above Expectation</span>
+                <div class="wdp-spider-score-bar">
+                  <div class="wdp-spider-score-left">
+                    <span id="wdp-gaugeScoreText" class="wdp-spider-num wdp-num">4.50</span>
+                    <span class="wdp-spider-max wdp-num">/ 5.00</span>
+                    <span id="wdp-gaugeTierBadge" class="wdp-tier-pill">Far Above Expectation</span>
                   </div>
+                  <div class="wdp-spider-legend">
+                    <span class="wdp-spider-leg-item"><span class="wdp-spider-dot-actual" id="wdp-spiderLegendDot"></span>จริง</span>
+                    <span class="wdp-spider-leg-item"><span class="wdp-spider-dot-target"></span>เป้า R3</span>
+                  </div>
+                </div>
+
+                <div class="wdp-spider-wrap">
+                  <div id="wdp-spiderHost" class="wdp-spider-host"></div>
+                  <div id="wdp-spiderTip" class="wdp-spider-tip"></div>
+                  <canvas id="wdp-overallGaugeChart" style="display:none;"></canvas>
+                  <div id="wdp-overallGaugeFallback" class="wdp-svg-fallback" style="display:none;"></div>
                 </div>
 
                 <div id="wdp-overviewKpiSummary" class="wdp-kpi-mini-list"></div>
@@ -4406,7 +4416,7 @@
                     </div>
                   </div>
 
-                  <div class="wdp-chart-box" style="height:230px;">
+                  <div class="wdp-chart-box" style="height:305px;">
                     <canvas id="wdp-kpiBarChart"></canvas>
                     <div id="wdp-kpiBarFallback" class="wdp-svg-fallback"></div>
                   </div>
@@ -5270,37 +5280,112 @@
     }
     .wdp-link-btn:hover { text-decoration: underline; background: var(--blue-s); }
 
-    /* Gauge & Charts */
-    .wdp-gauge-wrap {
+    /* Part A Spider Chart & Score Bar */
+    .wdp-spider-score-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 6px 10px;
+      border-radius: 10px;
+      background: var(--wdp-surface-alt);
+      border: 1px solid var(--wdp-border);
+      margin-bottom: 4px;
+    }
+    .wdp-spider-score-left {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .wdp-spider-num { font-size: 24px; font-weight: 800; color: var(--t1); line-height: 1; }
+    .wdp-spider-max { font-size: 11px; font-weight: 600; color: var(--t3); }
+    .wdp-spider-legend {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--t3);
+    }
+    .wdp-spider-leg-item { display: inline-flex; align-items: center; gap: 4px; }
+    .wdp-spider-dot-actual {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #059669;
+      display: inline-block;
+    }
+    .wdp-spider-dot-target {
+      width: 12px;
+      height: 0;
+      border-top: 2px dashed #94A3B8;
+      display: inline-block;
+    }
+    .wdp-spider-wrap {
       position: relative;
       width: 100%;
-      max-width: 225px;
-      height: 144px;
-      margin: 2px auto 6px;
+      height: 305px;
+      margin: 4px auto 4px;
       display: flex;
       align-items: center;
       justify-content: center;
     }
-    .wdp-gauge-center {
-      position: absolute;
-      inset: 0;
+    .wdp-spider-host {
+      width: 100%;
+      height: 100%;
       display: flex;
-      flex-direction: column;
       align-items: center;
-      justify-content: flex-end;
-      padding-bottom: 8px;
-      pointer-events: none;
+      justify-content: center;
     }
-    .wdp-gauge-num { font-size: 34px; font-weight: 800; color: var(--t1); line-height: 1.05; }
-    .wdp-tier-pill {
-      margin-top: 3px;
-      padding: 2px 10px;
-      border-radius: 999px;
+    .wdp-spider-host svg {
+      width: 100%;
+      height: 100%;
+      max-width: 500px;
+      overflow: visible;
+    }
+    .wdp-sp-node {
+      cursor: pointer;
+      transition: transform 0.16s ease, opacity 0.16s ease;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    .wdp-sp-node:hover { transform: scale(1.18); }
+    .wdp-sp-lbl-group { cursor: pointer; }
+    .wdp-sp-lbl-group:hover .wdp-sp-code { fill: var(--blue); }
+    .wdp-spider-tip {
+      position: absolute;
+      left: 50%;
+      bottom: 6px;
+      transform: translateX(-50%) translateY(4px);
+      background: rgba(15, 23, 42, 0.94);
+      color: #F8FAFC;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      border-radius: 9px;
+      padding: 6px 12px;
       font-size: 11px;
+      font-weight: 500;
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.24);
+      transition: opacity 0.15s ease, transform 0.15s ease;
+      z-index: 10;
+    }
+    .wdp-spider-tip.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    .wdp-tier-pill {
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 10.5px;
       font-weight: 600;
       background: var(--blue-s);
       color: var(--blue);
       border: 1px solid var(--blue-m);
+      align-self: center;
     }
     .wdp-chart-box { position: relative; width: 100%; }
     .wdp-svg-fallback { display: none; width: 100%; height: 100%; }
@@ -17608,24 +17693,71 @@
       return document.documentElement.getAttribute('data-theme') === 'dark' && !document.body.classList.contains('printing-wdp');
     }
 
+    function wdpSpiderShortSub(kpi, idx) {
+      const defaults = ['Doc Compliance', 'Delivery', 'Quality', 'CAPEX Budget'];
+      const raw = String(kpi.shortTitle || kpi.title || defaults[idx] || '').trim();
+      if (/document|เอกสาร/i.test(raw)) return 'Doc Compliance';
+      if (/delivery|schedule/i.test(raw)) return 'Delivery';
+      if (/quality|readiness/i.test(raw)) return 'Quality';
+      if (/capex|budget/i.test(raw)) return 'CAPEX Budget';
+      return raw.length > 16 ? raw.slice(0, 15) + '…' : raw;
+    }
+
+    function wdpHexToRgba(hex, alpha) {
+      const m = String(hex || '').replace('#', '');
+      if (m.length !== 6) return `rgba(37, 99, 235, ${alpha})`;
+      const r = parseInt(m.slice(0, 2), 16);
+      const g = parseInt(m.slice(2, 4), 16);
+      const b = parseInt(m.slice(4, 6), 16);
+      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+
     function renderWdpGaugeChart(score) {
       const canvas = document.getElementById('wdp-overallGaugeChart');
       const fallback = document.getElementById('wdp-overallGaugeFallback');
       if (!canvas) return;
+      const kpis = (WDP.kpis && WDP.kpis.length) ? WDP.kpis : DEFAULT_WDP.kpis;
+      const scores = kpis.map(k => wdpCalcKpiScore(k));
       const tier = wdpTierInfo(score);
       const isDark = wdpIsDarkChart();
-      const trackColor = isDark ? '#1E293B' : '#E2E8F0';
+      const textCol = isDark ? '#CBD5E1' : '#334155';
+      const gridCol = isDark ? 'rgba(148,163,184,0.22)' : 'rgba(15,23,42,0.12)';
+      const fillCol = wdpHexToRgba(tier.color, isDark ? 0.28 : 0.2);
+
+      const legDot = document.getElementById('wdp-spiderLegendDot');
+      if (legDot) legDot.style.background = tier.color;
 
       if (typeof Chart === 'undefined') {
         canvas.style.display = 'none';
         if (fallback) {
           fallback.style.display = 'block';
-          const pct = Math.max(0, Math.min(1, score / 5));
-          const r = 80, cx = 110, cy = 112, circ = Math.PI * r;
-          fallback.innerHTML = `<svg viewBox="0 0 220 130" width="100%" height="100%">
-            <path d="M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}" fill="none" stroke="${trackColor}" stroke-width="18" stroke-linecap="round"/>
-            <path d="M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}" fill="none" stroke="${tier.color}" stroke-width="18" stroke-linecap="round" stroke-dasharray="${(circ * pct).toFixed(1)} ${circ.toFixed(1)}"/>
-          </svg>`;
+          const n = kpis.length || 4;
+          const cx = 160, cy = 108, maxR = 72;
+          const pt = (idx, val) => {
+            const ang = -Math.PI / 2 + (idx * 2 * Math.PI) / n;
+            const r = (Math.max(0, Math.min(5, val)) / 5) * maxR;
+            return [cx + r * Math.cos(ang), cy + r * Math.sin(ang)];
+          };
+          const polyPts = (vals) => vals.map((v, i) => pt(i, v).map(c => c.toFixed(1)).join(',')).join(' ');
+          const webRings = [1, 2, 3, 4, 5].map(lvl =>
+            `<polygon points="${polyPts(Array(n).fill(lvl))}" fill="none" stroke="${gridCol}" stroke-width="1"/>`
+          ).join('');
+          const spokes = kpis.map((_, i) => {
+            const [x, y] = pt(i, 5);
+            return `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${gridCol}" stroke-width="1"/>`;
+          }).join('');
+          const targetPoly = `<polygon points="${polyPts(Array(n).fill(3))}" fill="rgba(148,163,184,0.08)" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+          const actualPoly = `<polygon points="${polyPts(scores)}" fill="${fillCol}" stroke="${tier.color}" stroke-width="2.4"/>`;
+          const dots = scores.map((sc, i) => {
+            const [x, y] = pt(i, sc);
+            return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.5" fill="${wdpTierInfo(sc).color}" stroke="${isDark ? '#0F172A' : '#FFFFFF'}" stroke-width="2"/>`;
+          }).join('');
+          const labels = kpis.map((k, i) => {
+            const [x, y] = pt(i, 6.25);
+            const anchor = Math.abs(x - cx) < 10 ? 'middle' : (x > cx ? 'start' : 'end');
+            return `<text x="${x.toFixed(1)}" y="${(y + 3).toFixed(1)}" text-anchor="${anchor}" fill="${textCol}" font-size="10" font-weight="700" font-family="Prompt, Inter, sans-serif">${wdpEsc(k.code)} (R${scores[i].toFixed(2)})</text>`;
+          }).join('');
+          fallback.innerHTML = `<svg viewBox="0 0 320 216" width="100%" height="100%">${webRings}${spokes}${targetPoly}${actualPoly}${dots}${labels}</svg>`;
         }
         return;
       }
@@ -17634,23 +17766,74 @@
       if (fallback) fallback.style.display = 'none';
       if (wdpCharts.gauge) { wdpCharts.gauge.destroy(); wdpCharts.gauge = null; }
       wdpCharts.gauge = new Chart(canvas, {
-        type: 'doughnut',
+        type: 'radar',
         data: {
-          datasets: [{
-            data: [score, Math.max(0, 5 - score)],
-            backgroundColor: [tier.color, trackColor],
-            borderWidth: 0,
-            borderRadius: 8
-          }]
+          labels: kpis.map((k, idx) => [`${k.code} (R${scores[idx].toFixed(2)})`, wdpSpiderShortSub(k, idx)]),
+          datasets: [
+            {
+              label: 'Target (R3.0)',
+              data: kpis.map(() => 3.0),
+              borderColor: '#94A3B8',
+              backgroundColor: 'rgba(148, 163, 184, 0.08)',
+              borderWidth: 1.5,
+              borderDash: [4, 3],
+              pointRadius: 0,
+              pointHoverRadius: 0
+            },
+            {
+              label: 'คะแนนจริง Part A',
+              data: scores,
+              borderColor: tier.color,
+              backgroundColor: fillCol,
+              borderWidth: 2.5,
+              pointBackgroundColor: scores.map(sc => wdpTierInfo(sc).color),
+              pointBorderColor: isDark ? '#0F172A' : '#FFFFFF',
+              pointBorderWidth: 2,
+              pointRadius: 5,
+              pointHoverRadius: 7
+            }
+          ]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          rotation: -90,
-          circumference: 180,
-          cutout: '76%',
-          animation: { duration: 350 },
-          plugins: { legend: { display: false }, tooltip: { enabled: false } }
+          animation: { duration: 300 },
+          scales: {
+            r: {
+              min: 0,
+              max: 5,
+              ticks: {
+                stepSize: 1,
+                backdropColor: 'transparent',
+                color: isDark ? '#94A3B8' : '#64748B',
+                font: { size: 9, weight: '600' },
+                callback: v => v > 0 ? 'R' + v : ''
+              },
+              grid: { color: gridCol, circular: false },
+              angleLines: { color: gridCol },
+              pointLabels: {
+                color: textCol,
+                font: { family: 'Prompt, Inter, sans-serif', size: 10.5, weight: '700' },
+                padding: 6
+              }
+            }
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              filter: item => item.datasetIndex === 1,
+              callbacks: {
+                title: ctx => kpis[ctx[0].dataIndex]?.title || '',
+                label: ctx => {
+                  const k = kpis[ctx.dataIndex];
+                  const act = k.type === 'budget'
+                    ? `${k.actual > 0 ? '+' : ''}${Number(k.actual).toFixed(1)}%`
+                    : `${Number(k.actual).toFixed(1)}%`;
+                  return ` ผลลัพธ์: ${act} • คะแนน R${Number(ctx.raw).toFixed(2)} (${k.weight}%)`;
+                }
+              }
+            }
+          }
         }
       });
     }
