@@ -836,19 +836,19 @@
     }
 
     .ppt-timeline-board {
-      min-width: 1560px;
+      min-width: 960px;
       position: relative;
       background: var(--bg);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 24px 20px 20px;
+      padding: 16px 12px 14px;
       margin-top: 4px;
       box-sizing: border-box;
     }
 
     .ppt-alt-grid {
       display: grid;
-      grid-template-rows: minmax(280px, auto) 8px minmax(280px, auto);
+      grid-template-rows: minmax(190px, auto) 8px minmax(190px, auto);
       row-gap: 0;
       column-gap: 0;
       position: relative;
@@ -857,7 +857,7 @@
 
     /* Upper Zone - Row 1 Across All Columns */
     .ppt-alt-top-zone {
-      min-height: 280px;
+      min-height: 190px;
       height: auto;
       width: 100%;
       display: flex;
@@ -865,7 +865,9 @@
       align-items: center;
       justify-content: flex-end;
       position: relative;
-      padding: 0 3px;
+      padding: 4px 3px 0;
+      border-radius: 10px 10px 0 0;
+      transition: background 0.14s ease, box-shadow 0.14s ease;
       box-sizing: border-box;
     }
 
@@ -924,7 +926,7 @@
 
     /* Lower Zone - Row 3 Across All Columns */
     .ppt-alt-bottom-zone {
-      min-height: 280px;
+      min-height: 190px;
       height: auto;
       width: 100%;
       display: flex;
@@ -932,7 +934,9 @@
       align-items: center;
       justify-content: flex-start;
       position: relative;
-      padding: 0 3px;
+      padding: 0 3px 4px;
+      border-radius: 0 0 10px 10px;
+      transition: background 0.14s ease, box-shadow 0.14s ease;
       box-sizing: border-box;
     }
 
@@ -996,7 +1000,7 @@
 
     .ppt-alt-month-name {
       font-family: var(--fh);
-      font-size: 16px;
+      font-size: 14.5px;
       font-weight: 800;
       line-height: 1.1;
       letter-spacing: 0.04em;
@@ -1004,7 +1008,7 @@
 
     .ppt-alt-month-year {
       font-family: var(--fh);
-      font-size: 16px;
+      font-size: 14.5px;
       font-weight: 800;
       line-height: 1.1;
       letter-spacing: 0.02em;
@@ -1048,17 +1052,22 @@
     }
 
     .ppt-alt-card {
+      position: relative;
       background: var(--card);
       border: 1.5px solid color-mix(in srgb, var(--accent-col) 30%, var(--border));
       border-radius: 9px;
-      padding: 7px 9px;
+      padding: 6px 8px;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
       width: 100%;
       box-sizing: border-box;
       text-align: left;
-      cursor: pointer;
+      cursor: grab;
+      user-select: none;
       transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
     }
+
+    .ppt-alt-card:active { cursor: grabbing; }
+    .ppt-alt-card.is-dragging { opacity: 0.4; transform: scale(0.96); }
 
     .ppt-alt-card:hover {
       transform: translateY(-2px) scale(1.02);
@@ -1067,6 +1076,27 @@
       background: color-mix(in srgb, var(--accent-col) 4%, var(--card));
       z-index: 15;
     }
+
+    .ppt-card-unassign {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 16px;
+      height: 16px;
+      border-radius: 4px;
+      border: none;
+      background: transparent;
+      color: var(--t4);
+      font-size: 13px;
+      line-height: 1;
+      cursor: pointer;
+      padding: 0;
+      opacity: 0;
+      transition: opacity 0.14s ease, background 0.14s ease, color 0.14s ease;
+    }
+    .ppt-alt-card:hover .ppt-card-unassign,
+    .ppt-card-unassign:focus { opacity: 1; }
+    .ppt-card-unassign:hover { background: var(--red-s); color: #DC2626; }
 
     .ppt-alt-card-header {
       display: flex;
@@ -1134,10 +1164,211 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      height: 40px;
-      opacity: 0.35;
+      width: 100%;
+      min-height: 44px;
+      margin: 8px 0;
+      border-radius: 9px;
+      border: 1.5px dashed transparent;
       font-size: 10px;
+      font-weight: 600;
       color: var(--t4);
+      opacity: 0.45;
+      transition: all 0.16s ease;
+      box-sizing: border-box;
+    }
+
+    .ppt-timeline-board.is-dragging .ppt-empty-slot {
+      border-color: color-mix(in srgb, var(--seg-col) 48%, var(--border2));
+      background: color-mix(in srgb, var(--seg-col) 6%, transparent);
+      color: var(--seg-col);
+      opacity: 0.95;
+    }
+
+    .ppt-drop-col-hover.ppt-alt-top-zone,
+    .ppt-drop-col-hover.ppt-alt-bottom-zone {
+      background: color-mix(in srgb, var(--seg-col) 12%, transparent);
+      box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--seg-col) 65%, transparent);
+    }
+
+    .ppt-drop-col-hover .ppt-empty-slot {
+      border-color: var(--seg-col) !important;
+      background: color-mix(in srgb, var(--seg-col) 14%, var(--card)) !important;
+      color: var(--seg-col) !important;
+      opacity: 1 !important;
+      transform: scale(1.02);
+    }
+
+    .ppt-drop-col-hover .ppt-alt-node {
+      transform: translate(-50%, -50%) scale(1.32);
+      box-shadow: 0 0 0 5px color-mix(in srgb, var(--seg-col) 35%, transparent);
+    }
+
+    .ppt-reset-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border2);
+      background: var(--card);
+      color: var(--t3);
+      font-family: var(--fb);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .ppt-reset-btn:hover {
+      border-color: #EF4444;
+      background: var(--red-s);
+      color: #DC2626;
+    }
+
+    /* Bottom Unassigned Project Pool Tray */
+    .ppt-pool-box {
+      margin-top: 12px;
+      background: var(--bg);
+      border: 1.5px dashed var(--border2);
+      border-radius: 14px;
+      padding: 12px 14px;
+      transition: border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+    }
+    .ppt-pool-box.is-drag-over {
+      border-color: var(--blue);
+      background: var(--blue-s);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+    .ppt-pool-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .ppt-pool-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .ppt-pool-title {
+      font-family: var(--fh);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--t1);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .ppt-pool-count {
+      font-family: var(--fm);
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 1px 8px;
+      border-radius: 999px;
+      background: var(--blue-s);
+      color: var(--blue);
+      border: 1px solid var(--blue-m);
+    }
+    .ppt-pool-hint {
+      font-size: 11px;
+      color: var(--t3);
+    }
+    .ppt-pool-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .ppt-pool-placed-pill {
+      font-family: var(--fm);
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #059669;
+      background: var(--green-s);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+    [data-theme="dark"] .ppt-pool-placed-pill { color: #34D399; }
+    .ppt-other-yr-chip {
+      font-family: var(--fm);
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--purple);
+      background: var(--purple-s);
+      border: 1px solid rgba(139, 92, 246, 0.35);
+      padding: 2px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .ppt-other-yr-chip:hover { filter: brightness(0.95); }
+
+    .ppt-pool-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .ppt-pool-card {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      max-width: 310px;
+      background: var(--card);
+      border: 1px solid var(--border2);
+      border-radius: 10px;
+      padding: 7px 11px;
+      cursor: grab;
+      user-select: none;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease, opacity 0.14s ease;
+    }
+    .ppt-pool-card:hover {
+      border-color: var(--blue);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.14);
+    }
+    .ppt-pool-card:active { cursor: grabbing; }
+    .ppt-pool-card.is-dragging { opacity: 0.4; transform: scale(0.96); }
+    .ppt-pool-grip {
+      color: var(--t4);
+      font-size: 11px;
+      line-height: 1;
+      letter-spacing: -1px;
+      flex-shrink: 0;
+    }
+    .ppt-pool-num {
+      font-family: var(--fm);
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--blue);
+      background: var(--blue-s);
+      border: 1px solid var(--blue-m);
+      padding: 1px 6px;
+      border-radius: 5px;
+      flex-shrink: 0;
+    }
+    .ppt-pool-name {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--t1);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .ppt-pool-pct {
+      font-family: var(--fm);
+      font-size: 10px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .ppt-pool-empty {
+      width: 100%;
+      text-align: center;
+      padding: 10px 8px;
+      font-size: 11.5px;
+      color: var(--t3);
     }
 
     /* TBD row */
@@ -11515,6 +11746,9 @@
         if (typeof syncProjectFilterOnCloudLoad === 'function') {
           syncProjectFilterOnCloudLoad(data);
         }
+        if (typeof syncRoadmapSlotsOnCloudLoad === 'function') {
+          syncRoadmapSlotsOnCloudLoad(data);
+        }
 
         // NO MORE conversion to Date objects in the global P array!
         // We keep them as strings "YYYY-MM-DD" for stability.
@@ -11545,6 +11779,7 @@
         if (localWdp) WDP = Object.assign(JSON.parse(JSON.stringify(DEFAULT_WDP)), JSON.parse(localWdp));
       } catch (e) {}
       if (typeof initProjectFilter === 'function') initProjectFilter();
+      if (typeof initRoadmapSlots === 'function') initRoadmapSlots();
       refreshAllViews();
     });
 
@@ -11807,6 +12042,185 @@
 
     initProjectFilter();
 
+    // ===== MANUAL ROADMAP MONTH SLOTS (DRAG & DROP — INDEPENDENT OF START/FINISH) =====
+    const ROADMAP_STORAGE_KEY = 'ROADMAP_SLOTS_V1';
+    let roadmapSlotsMap = Object.create(null);
+    let roadmapSlotsUpdatedAt = 0;
+    let roadmapSaveTimer = null;
+
+    function isValidRoadmapMonth(m) {
+      return typeof m === 'string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(m.trim());
+    }
+
+    function normalizeRoadmapItems(raw) {
+      if (!raw) return [];
+      const arr = Array.isArray(raw) ? raw : (typeof raw === 'object' ? Object.values(raw) : []);
+      const out = [];
+      const seen = new Set();
+      arr.forEach(item => {
+        if (!item || typeof item !== 'object') return;
+        const k = String(item.k || '').trim();
+        const m = String(item.m || '').trim();
+        if (k && isValidRoadmapMonth(m) && !seen.has(k)) {
+          seen.add(k);
+          out.push({ k, m });
+        }
+      });
+      return out;
+    }
+
+    function buildRoadmapMapFromItems(items) {
+      const map = Object.create(null);
+      normalizeRoadmapItems(items).forEach(({ k, m }) => { map[k] = m; });
+      return map;
+    }
+
+    function readLocalRoadmapRecord() {
+      try {
+        const raw = localStorage.getItem(ROADMAP_STORAGE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          return {
+            items: normalizeRoadmapItems(parsed.items),
+            updatedAt: Number(parsed.updatedAt) || 0
+          };
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    function applyRoadmapMapToProjects(map = roadmapSlotsMap) {
+      const keys = getAllProjectFilterKeys(P);
+      P.forEach((p, idx) => {
+        if (!p) return;
+        const assigned = map[keys[idx]];
+        p.roadmapMonth = isValidRoadmapMonth(assigned) ? assigned : '';
+      });
+    }
+
+    function rebuildRoadmapMapFromProjects() {
+      const keys = getAllProjectFilterKeys(P);
+      const map = Object.create(null);
+      const items = [];
+      P.forEach((p, idx) => {
+        if (p && isValidRoadmapMonth(p.roadmapMonth)) {
+          const m = p.roadmapMonth.trim();
+          map[keys[idx]] = m;
+          items.push({ k: keys[idx], m });
+        }
+      });
+      roadmapSlotsMap = map;
+      return items;
+    }
+
+    function initRoadmapSlots() {
+      const localRec = readLocalRoadmapRecord();
+      const metaRm = (META && META.roadmapSlots && typeof META.roadmapSlots === 'object') ? META.roadmapSlots : null;
+      let chosen = null;
+      if (localRec && metaRm) {
+        const metaUpdated = Number(metaRm.updatedAt) || 0;
+        chosen = metaUpdated > localRec.updatedAt
+          ? { items: normalizeRoadmapItems(metaRm.items), updatedAt: metaUpdated }
+          : localRec;
+      } else if (localRec) {
+        chosen = localRec;
+      } else if (metaRm) {
+        chosen = { items: normalizeRoadmapItems(metaRm.items), updatedAt: Number(metaRm.updatedAt) || 0 };
+      }
+
+      if (chosen) {
+        roadmapSlotsMap = buildRoadmapMapFromItems(chosen.items);
+        roadmapSlotsUpdatedAt = chosen.updatedAt || 0;
+        applyRoadmapMapToProjects(roadmapSlotsMap);
+      } else {
+        // Fallback: preserve any p.roadmapMonth already present on baked P, otherwise empty (all in bottom tray)
+        const existingItems = rebuildRoadmapMapFromProjects();
+        roadmapSlotsMap = buildRoadmapMapFromItems(existingItems);
+      }
+    }
+
+    function getProjectRoadmapMonth(originalIdx) {
+      const p = P[originalIdx];
+      if (!p) return '';
+      if (isValidRoadmapMonth(p.roadmapMonth)) return p.roadmapMonth.trim();
+      const keys = getAllProjectFilterKeys(P);
+      const mapped = roadmapSlotsMap[keys[originalIdx]];
+      return isValidRoadmapMonth(mapped) ? mapped : '';
+    }
+
+    function syncMetaRoadmapSlots(touchTimestamp = false) {
+      const items = rebuildRoadmapMapFromProjects();
+      const ts = touchTimestamp ? Date.now() : (roadmapSlotsUpdatedAt || Date.now());
+      if (touchTimestamp) roadmapSlotsUpdatedAt = ts;
+      const rec = { items, isEmpty: items.length === 0, updatedAt: ts };
+      META.roadmapSlots = rec;
+      try {
+        localStorage.setItem(ROADMAP_STORAGE_KEY, JSON.stringify(rec));
+      } catch (e) {}
+      return rec;
+    }
+
+    function persistRoadmapSlots(immediateCloud = false) {
+      const rec = syncMetaRoadmapSlots(true);
+      const writeCloud = () => {
+        try {
+          if (typeof db !== 'undefined' && db) {
+            db.ref('/DASHBOARD_META/roadmapSlots').set(rec).then(() => {
+              updateSyncStatus('Saved to Cloud');
+            }).catch(err => {
+              console.error('Roadmap Cloud Sync Error:', err);
+            });
+          }
+        } catch (err) {
+          console.error('Roadmap Cloud Exception:', err);
+        }
+      };
+      clearTimeout(roadmapSaveTimer);
+      if (immediateCloud) writeCloud();
+      else roadmapSaveTimer = setTimeout(writeCloud, 250);
+    }
+
+    function syncRoadmapSlotsOnCloudLoad(data) {
+      const cloudRm = data && data.DASHBOARD_META && data.DASHBOARD_META.roadmapSlots && typeof data.DASHBOARD_META.roadmapSlots === 'object'
+        ? data.DASHBOARD_META.roadmapSlots
+        : null;
+      const localRec = readLocalRoadmapRecord();
+      const localUpdated = Math.max(Number(localRec && localRec.updatedAt) || 0, roadmapSlotsUpdatedAt || 0);
+
+      let chosenItems = [];
+      let chosenTs = localUpdated;
+
+      if (cloudRm) {
+        const cloudUpdated = Number(cloudRm.updatedAt) || 0;
+        const cloudItems = normalizeRoadmapItems(cloudRm.items);
+        if (!localRec || cloudUpdated >= localUpdated) {
+          chosenItems = cloudItems;
+          chosenTs = cloudUpdated;
+          roadmapSlotsUpdatedAt = cloudUpdated;
+          try {
+            localStorage.setItem(ROADMAP_STORAGE_KEY, JSON.stringify({
+              items: chosenItems,
+              isEmpty: chosenItems.length === 0,
+              updatedAt: chosenTs
+            }));
+          } catch (e) {}
+        } else {
+          chosenItems = localRec.items;
+        }
+      } else if (localRec) {
+        chosenItems = localRec.items;
+      } else {
+        chosenItems = rebuildRoadmapMapFromProjects();
+      }
+
+      roadmapSlotsMap = buildRoadmapMapFromItems(chosenItems);
+      applyRoadmapMapToProjects(roadmapSlotsMap);
+      META.roadmapSlots = { items: chosenItems, isEmpty: chosenItems.length === 0, updatedAt: chosenTs };
+    }
+
+    initRoadmapSlots();
+
     function loadMeta() {
       const logoEl = document.querySelector('.sb-logo');
       const titleEl = document.querySelector('.sb-title');
@@ -11843,6 +12257,7 @@
     function saveData() {
       const safeP = typeof wdpSanitizeProjects === 'function' ? wdpSanitizeProjects(P) : P;
       syncMetaProjectFilter(false);
+      syncMetaRoadmapSlots(false);
       // Save to Firebase
       db.ref('/').set({
         P_DATA: safeP,
@@ -12050,12 +12465,146 @@
       return `hsl(${hue}, 70%, 40%)`;
     }
 
-    // ── PPT INFOGRAPHIC ROADMAP TIMELINE ──
+    // ── PPT INFOGRAPHIC ROADMAP TIMELINE (MANUAL DRAG & DROP) ──
     let pptTimelineYear = '2026'; // '2026', '2027', 'ALL'
+    let pptDraggingProjectIdx = -1;
+    let pptJustDragged = false;
+    let pptHoverMonthKey = '';
 
     function setPptTimelineYear(yr) {
       pptTimelineYear = yr;
       buildOverview();
+    }
+
+    function pptEscHtml(s) {
+      return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function pptSetHoverMonth(monthKey) {
+      if (pptHoverMonthKey === monthKey) return;
+      document.querySelectorAll('#ppt-timeline-board .ppt-drop-col-hover').forEach(el => el.classList.remove('ppt-drop-col-hover'));
+      pptHoverMonthKey = monthKey || '';
+      if (pptHoverMonthKey) {
+        document.querySelectorAll(`#ppt-timeline-board [data-ppt-month="${pptHoverMonthKey}"]`).forEach(el => el.classList.add('ppt-drop-col-hover'));
+      }
+    }
+
+    function setProjectRoadmapMonth(originalIdx, monthKey) {
+      const p = P[originalIdx];
+      if (!p) return;
+      const cleanMonth = isValidRoadmapMonth(monthKey) ? monthKey.trim() : '';
+      const prevMonth = getProjectRoadmapMonth(originalIdx);
+      if (prevMonth === cleanMonth) return;
+
+      const wrap = document.getElementById('ppt-scroll-wrap');
+      const savedScrollLeft = wrap ? wrap.scrollLeft : 0;
+
+      p.roadmapMonth = cleanMonth;
+      persistRoadmapSlots(false);
+      buildOverview();
+
+      const newWrap = document.getElementById('ppt-scroll-wrap');
+      if (newWrap && savedScrollLeft > 0) newWrap.scrollLeft = savedScrollLeft;
+    }
+
+    function clearRoadmapSlotsForCurrentView() {
+      const targetYears = pptTimelineYear === '2026' ? ['2026'] : (pptTimelineYear === '2027' ? ['2027'] : ['2026', '2027']);
+      const affected = [];
+      P.forEach((p, idx) => {
+        if (!isProjectFilterIncluded(idx)) return;
+        const m = getProjectRoadmapMonth(idx);
+        if (m && targetYears.some(y => m.startsWith(y + '-'))) affected.push(idx);
+      });
+      if (affected.length === 0) return;
+      if (!confirm(`นำโปรเจกต์ทั้งหมด (${affected.length} รายการ) กลับลงกรอบด้านล่าง?`)) return;
+      affected.forEach(idx => { P[idx].roadmapMonth = ''; });
+      persistRoadmapSlots(true);
+      buildOverview();
+    }
+
+    function onPptDragStart(e, originalIdx) {
+      pptDraggingProjectIdx = originalIdx;
+      pptJustDragged = true;
+      if (e.dataTransfer) {
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', String(originalIdx));
+      }
+      const target = e.currentTarget;
+      setTimeout(() => {
+        if (target) target.classList.add('is-dragging');
+        document.getElementById('ppt-timeline-board')?.classList.add('is-dragging');
+      }, 0);
+    }
+
+    function onPptDragEnd(e) {
+      pptDraggingProjectIdx = -1;
+      pptSetHoverMonth('');
+      document.getElementById('ppt-timeline-board')?.classList.remove('is-dragging');
+      document.getElementById('ppt-pool-box')?.classList.remove('is-drag-over');
+      document.querySelectorAll('.ppt-alt-card.is-dragging, .ppt-pool-card.is-dragging').forEach(el => el.classList.remove('is-dragging'));
+      setTimeout(() => { pptJustDragged = false; }, 100);
+    }
+
+    function onPptMonthDragOver(e, monthKey) {
+      e.preventDefault();
+      if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+      document.getElementById('ppt-pool-box')?.classList.remove('is-drag-over');
+      pptSetHoverMonth(monthKey);
+
+      // Gentle edge auto-scroll when dragging near left/right edge of roadmap
+      const wrap = document.getElementById('ppt-scroll-wrap');
+      if (wrap && e.clientX) {
+        const rect = wrap.getBoundingClientRect();
+        if (e.clientX - rect.left < 64) wrap.scrollLeft -= 14;
+        else if (rect.right - e.clientX < 64) wrap.scrollLeft += 14;
+      }
+    }
+
+    function onPptMonthDrop(e, monthKey) {
+      e.preventDefault();
+      const raw = pptDraggingProjectIdx >= 0 ? pptDraggingProjectIdx : parseInt(e.dataTransfer?.getData('text/plain'), 10);
+      pptSetHoverMonth('');
+      document.getElementById('ppt-timeline-board')?.classList.remove('is-dragging');
+      if (Number.isInteger(raw) && raw >= 0 && raw < P.length) {
+        setProjectRoadmapMonth(raw, monthKey);
+      }
+      pptDraggingProjectIdx = -1;
+      setTimeout(() => { pptJustDragged = false; }, 100);
+    }
+
+    function onPptPoolDragOver(e) {
+      e.preventDefault();
+      if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+      pptSetHoverMonth('');
+      document.getElementById('ppt-pool-box')?.classList.add('is-drag-over');
+    }
+
+    function onPptPoolDragLeave(e) {
+      const box = document.getElementById('ppt-pool-box');
+      if (box && e.relatedTarget && box.contains(e.relatedTarget)) return;
+      box?.classList.remove('is-drag-over');
+    }
+
+    function onPptPoolDrop(e) {
+      e.preventDefault();
+      const raw = pptDraggingProjectIdx >= 0 ? pptDraggingProjectIdx : parseInt(e.dataTransfer?.getData('text/plain'), 10);
+      document.getElementById('ppt-pool-box')?.classList.remove('is-drag-over');
+      document.getElementById('ppt-timeline-board')?.classList.remove('is-dragging');
+      if (Number.isInteger(raw) && raw >= 0 && raw < P.length) {
+        setProjectRoadmapMonth(raw, '');
+      }
+      pptDraggingProjectIdx = -1;
+      setTimeout(() => { pptJustDragged = false; }, 100);
+    }
+
+    function onPptCardClick(e, originalIdx) {
+      if (pptJustDragged) return;
+      openDetail(originalIdx);
+    }
+
+    function unassignPptProject(e, originalIdx) {
+      if (e) e.stopPropagation();
+      setProjectRoadmapMonth(originalIdx, '');
     }
 
     function renderPptTimelineHTML(FP, today) {
@@ -12082,9 +12631,11 @@
       const periods = [];
       targetYears.forEach(yr => {
         MONTH_CONFIG.forEach(mc => {
+          const monthKey = `${yr}-${String(mc.num).padStart(2, '0')}`;
           periods.push({
             year: yr,
             monthNum: mc.num,
+            monthKey,
             name: mc.name,
             full: mc.full,
             color: mc.color,
@@ -12093,29 +12644,51 @@
         });
       });
 
-      const tbdProjects = [];
+      const unassignedProjects = [];
+      const otherYearCounts = Object.create(null);
       const periodProjectsMap = new Map();
-      periods.forEach((p, idx) => periodProjectsMap.set(idx, []));
+      periods.forEach((_, idx) => periodProjectsMap.set(idx, []));
+      let placedInCurrentView = 0;
 
       FP.forEach(p => {
         const originalIdx = P.indexOf(p);
-        if (!p.fd || p.fd === 'TBD' || p.finish === 'TBD') {
-          tbdProjects.push({ p, originalIdx });
+        const assignedMonth = getProjectRoadmapMonth(originalIdx);
+        if (!assignedMonth) {
+          unassignedProjects.push({ p, originalIdx });
           return;
         }
-        const fDate = new Date(p.fd + 'T00:00:00');
-        if (isNaN(fDate.getTime())) {
-          tbdProjects.push({ p, originalIdx });
-          return;
-        }
-        const pYear = fDate.getFullYear();
-        const pMonth = fDate.getMonth() + 1;
-
-        const pIndex = periods.findIndex(per => per.year === pYear && per.monthNum === pMonth);
+        const pIndex = periods.findIndex(per => per.monthKey === assignedMonth);
         if (pIndex !== -1) {
-          periodProjectsMap.get(pIndex).push({ p, originalIdx, fDate });
+          periodProjectsMap.get(pIndex).push({ p, originalIdx, assignedMonth });
+          placedInCurrentView++;
+        } else {
+          const yr = assignedMonth.slice(0, 4);
+          otherYearCounts[yr] = (otherYearCounts[yr] || 0) + 1;
         }
       });
+
+      const renderPlacedCard = ({ p, originalIdx }, per) => {
+        const pct = Math.max(0, Math.min(100, parseInt(p.pct, 10) || 0));
+        const numLabel = formatFilterProjectNum(p.num);
+        const cleanName = formatFilterProjectName(p.name);
+        return `
+          <div class="ppt-alt-card" draggable="true" style="--accent-col:${per.color}"
+               ondragstart="onPptDragStart(event, ${originalIdx})"
+               ondragend="onPptDragEnd(event)"
+               onclick="onPptCardClick(event, ${originalIdx})"
+               title="${pptEscHtml(cleanName)} (${pct}%) — ลากเพื่อย้ายเดือน หรือคลิกดูรายละเอียด">
+            <div class="ppt-alt-card-header">
+              <span class="ppt-alt-card-num" style="background:${per.color}">#${pptEscHtml(numLabel)}</span>
+              <div style="display:flex;align-items:center;gap:3px;">
+                <span class="ppt-alt-card-pct" style="color:${per.color}">${pct}%</span>
+                <button type="button" class="ppt-card-unassign" title="นำกลับลงกรอบด้านล่าง" onclick="unassignPptProject(event, ${originalIdx})">&times;</button>
+              </div>
+            </div>
+            <div class="ppt-alt-card-title">${pptEscHtml(cleanName)}</div>
+            <div class="ppt-alt-card-finish" style="color:${per.color}">📌 ${per.name} ${per.year}</div>
+          </div>
+        `;
+      };
 
       // Build 3-Row Grid Elements (Row 1: Top Zones, Row 2: Unbroken Axis Line, Row 3: Bottom Zones)
       const topCellsHTML = periods.map((per, pIdx) => {
@@ -12126,32 +12699,12 @@
 
         let cellContent = '';
         if (isStemDown) {
-          // Cards UP
           if (hasProjects) {
-            const cardsHTML = projs.map(({ p, originalIdx }) => {
-              const pct = Math.max(0, Math.min(100, parseInt(p.pct) || 0));
-              const finishLabel = p.finish || fmtDate(p.fd);
-              return `
-                <div class="ppt-alt-card" style="--accent-col:${color}" onclick="openDetail(${originalIdx})" title="${p.name}\n🏁 ${finishLabel} • ${pct}% complete">
-                  <div class="ppt-alt-card-header">
-                    <span class="ppt-alt-card-num" style="background:${color}">#${p.num}</span>
-                    <span class="ppt-alt-card-pct" style="color:${color}">${pct}%</span>
-                  </div>
-                  <div class="ppt-alt-card-title">${p.name}</div>
-                  <div class="ppt-alt-card-finish" style="color:${color}">🏁 ${finishLabel}</div>
-                </div>
-              `;
-            }).join('');
-            cellContent = `
-              <div class="ppt-content-wrap is-top">
-                ${cardsHTML}
-              </div>
-            `;
+            cellContent = `<div class="ppt-content-wrap is-top">${projs.map(item => renderPlacedCard(item, per)).join('')}</div>`;
           } else {
-            cellContent = `<div class="ppt-empty-slot">·</div>`;
+            cellContent = `<div class="ppt-empty-slot">+ วาง ${per.name}</div>`;
           }
         } else {
-          // Stem UP
           cellContent = `
             <div class="ppt-stem-month-group is-up" style="--seg-col:${color}">
               <div class="ppt-alt-month-badge" style="color:${color}">
@@ -12165,7 +12718,9 @@
           `;
         }
 
-        return `<div class="ppt-alt-top-zone" style="grid-row:1; grid-column:${pIdx + 1};">${cellContent}</div>`;
+        return `<div class="ppt-alt-top-zone" data-ppt-month="${per.monthKey}" style="grid-row:1; grid-column:${pIdx + 1}; --seg-col:${color};"
+                     ondragover="onPptMonthDragOver(event, '${per.monthKey}')"
+                     ondrop="onPptMonthDrop(event, '${per.monthKey}')">${cellContent}</div>`;
       }).join('');
 
       const axisCellsHTML = periods.map((per, pIdx) => {
@@ -12173,7 +12728,9 @@
         const isFirst = (pIdx === 0);
         const isLast = (pIdx === periods.length - 1);
         return `
-          <div class="ppt-alt-axis-row ${isFirst ? 'is-first' : ''} ${isLast ? 'is-last' : ''}" style="grid-row:2; grid-column:${pIdx + 1}; --seg-col:${color};">
+          <div class="ppt-alt-axis-row ${isFirst ? 'is-first' : ''} ${isLast ? 'is-last' : ''}" data-ppt-month="${per.monthKey}" style="grid-row:2; grid-column:${pIdx + 1}; --seg-col:${color};"
+               ondragover="onPptMonthDragOver(event, '${per.monthKey}')"
+               ondrop="onPptMonthDrop(event, '${per.monthKey}')">
             <div class="ppt-alt-axis-bar"></div>
             <div class="ppt-alt-node"></div>
           </div>
@@ -12188,7 +12745,6 @@
 
         let cellContent = '';
         if (isStemDown) {
-          // Stem DOWN
           cellContent = `
             <div class="ppt-stem-month-group is-down" style="--seg-col:${color}">
               <div class="ppt-stem-line" style="background:${color}"></div>
@@ -12201,69 +12757,90 @@
             </div>
           `;
         } else {
-          // Cards DOWN
           if (hasProjects) {
-            const cardsHTML = projs.map(({ p, originalIdx }) => {
-              const pct = Math.max(0, Math.min(100, parseInt(p.pct) || 0));
-              const finishLabel = p.finish || fmtDate(p.fd);
-              return `
-                <div class="ppt-alt-card" style="--accent-col:${color}" onclick="openDetail(${originalIdx})" title="${p.name}\n🏁 ${finishLabel} • ${pct}% complete">
-                  <div class="ppt-alt-card-header">
-                    <span class="ppt-alt-card-num" style="background:${color}">#${p.num}</span>
-                    <span class="ppt-alt-card-pct" style="color:${color}">${pct}%</span>
-                  </div>
-                  <div class="ppt-alt-card-title">${p.name}</div>
-                  <div class="ppt-alt-card-finish" style="color:${color}">🏁 ${finishLabel}</div>
-                </div>
-              `;
-            }).join('');
-            cellContent = `
-              <div class="ppt-content-wrap is-bottom">
-                ${cardsHTML}
-              </div>
-            `;
+            cellContent = `<div class="ppt-content-wrap is-bottom">${projs.map(item => renderPlacedCard(item, per)).join('')}</div>`;
           } else {
-            cellContent = `<div class="ppt-empty-slot">·</div>`;
+            cellContent = `<div class="ppt-empty-slot">+ วาง ${per.name}</div>`;
           }
         }
 
-        return `<div class="ppt-alt-bottom-zone" style="grid-row:3; grid-column:${pIdx + 1};">${cellContent}</div>`;
+        return `<div class="ppt-alt-bottom-zone" data-ppt-month="${per.monthKey}" style="grid-row:3; grid-column:${pIdx + 1}; --seg-col:${color};"
+                     ondragover="onPptMonthDragOver(event, '${per.monthKey}')"
+                     ondrop="onPptMonthDrop(event, '${per.monthKey}')">${cellContent}</div>`;
       }).join('');
 
-      // TBD row
-      const tbdHTML = tbdProjects.length ? `
-        <div class="ppt-tbd-row">
-          <span class="ppt-tbd-label">⏳ Unscheduled</span>
-          ${tbdProjects.map(({ p, originalIdx }) => `
-            <div class="ppt-tbd-item" onclick="openDetail(${originalIdx})" title="Click to view details">
-              <strong>#${p.num}</strong> ${p.name} <small style="color:var(--t4);font-family:var(--fm)">(TBD)</small>
-            </div>
-          `).join('')}
-        </div>
-      ` : '';
+      const otherYearChips = Object.entries(otherYearCounts).map(([yr, cnt]) => {
+        const target = (yr === '2026' || yr === '2027') ? yr : 'ALL';
+        return `<button type="button" class="ppt-other-yr-chip" onclick="setPptTimelineYear('${target}')" title="คลิกเพื่อสลับไปดูปี ${yr}">อยู่ปี ${yr}: ${cnt} →</button>`;
+      }).join('');
+
+      const poolCardsHTML = unassignedProjects.length > 0
+        ? unassignedProjects.map(({ p, originalIdx }) => {
+            const pct = Math.max(0, Math.min(100, parseInt(p.pct, 10) || 0));
+            const numLabel = formatFilterProjectNum(p.num);
+            const cleanName = formatFilterProjectName(p.name);
+            return `
+              <div class="ppt-pool-card" draggable="true"
+                   ondragstart="onPptDragStart(event, ${originalIdx})"
+                   ondragend="onPptDragEnd(event)"
+                   onclick="onPptCardClick(event, ${originalIdx})"
+                   title="${pptEscHtml(cleanName)} — ลากขึ้นไปวางบนเดือนที่ต้องการ หรือคลิกเพื่อดูรายละเอียด">
+                <span class="ppt-pool-grip" aria-hidden="true">⋮⋮</span>
+                <span class="ppt-pool-num">#${pptEscHtml(numLabel)}</span>
+                <span class="ppt-pool-name">${pptEscHtml(cleanName)}</span>
+                <span class="ppt-pool-pct" style="color:${getPctColor(pct)}">${pct}%</span>
+              </div>
+            `;
+          }).join('')
+        : `<div class="ppt-pool-empty">✓ จัดโปรเจกต์ลงเดือนครบแล้ว — ลากการ์ดจากด้านบนมาวางในกรอบนี้เพื่อนำกลับออก</div>`;
 
       return `
         <div class="ppt-timeline-card">
           <div class="ppt-top-row">
             <div class="ppt-title-group">
               <div class="ppt-title">PROJECT COMPLETION ROADMAP</div>
-              <div class="ppt-subtitle">Project delivery milestones by month — alternating staggered roadmap</div>
             </div>
-            <div class="ppt-year-btn-group">
-              <button class="ppt-year-btn ${pptTimelineYear === '2026' ? 'active' : ''}" onclick="setPptTimelineYear('2026')">2026</button>
-              <button class="ppt-year-btn ${pptTimelineYear === '2027' ? 'active' : ''}" onclick="setPptTimelineYear('2027')">2027</button>
-              <button class="ppt-year-btn ${pptTimelineYear === 'ALL' ? 'active' : ''}" onclick="setPptTimelineYear('ALL')">All Years</button>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              ${placedInCurrentView > 0 ? `<button type="button" class="ppt-reset-btn" onclick="clearRoadmapSlotsForCurrentView()" title="นำโปรเจกต์ในมุมมองนี้กลับลงกรอบด้านล่าง">↺ เก็บลงกรอบ (${placedInCurrentView})</button>` : ''}
+              <div class="ppt-year-btn-group">
+                <button type="button" class="ppt-year-btn ${pptTimelineYear === '2026' ? 'active' : ''}" onclick="setPptTimelineYear('2026')">2026</button>
+                <button type="button" class="ppt-year-btn ${pptTimelineYear === '2027' ? 'active' : ''}" onclick="setPptTimelineYear('2027')">2027</button>
+                <button type="button" class="ppt-year-btn ${pptTimelineYear === 'ALL' ? 'active' : ''}" onclick="setPptTimelineYear('ALL')">All Years</button>
+              </div>
             </div>
           </div>
 
-          <div class="ppt-scroll-wrap">
-            <div class="ppt-timeline-board" style="min-width: ${periods.length > 12 ? '3000px' : '1560px'};">
+          <div class="ppt-scroll-wrap" id="ppt-scroll-wrap">
+            <div class="ppt-timeline-board" id="ppt-timeline-board" style="min-width: ${periods.length > 12 ? '2000px' : '960px'};">
               <div class="ppt-alt-grid" style="grid-template-columns: repeat(${periods.length}, minmax(0, 1fr));">
                 ${topCellsHTML}
                 ${axisCellsHTML}
                 ${bottomCellsHTML}
               </div>
-              ${tbdHTML}
+            </div>
+          </div>
+
+          <!-- Bottom Project Tray (Drag from here into any month above, or drag back to unassign) -->
+          <div class="ppt-pool-box" id="ppt-pool-box"
+               ondragover="onPptPoolDragOver(event)"
+               ondragleave="onPptPoolDragLeave(event)"
+               ondrop="onPptPoolDrop(event)">
+            <div class="ppt-pool-head">
+              <div class="ppt-pool-title-wrap">
+                <span class="ppt-pool-title">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+                  รายการโปรเจกต์ (ลากใส่ตามเดือนด้านบน)
+                </span>
+                <span class="ppt-pool-count">รอจัด ${unassignedProjects.length}</span>
+                <span class="ppt-pool-hint">• ลากการ์ดขึ้นไปวางในเดือนที่ต้องการ หรือคลิกเพื่อเปิดรายละเอียด</span>
+              </div>
+              <div class="ppt-pool-meta">
+                ${otherYearChips}
+                <span class="ppt-pool-placed-pill">จัดลงเดือนแล้ว ${FP.length - unassignedProjects.length} / ${FP.length}</span>
+              </div>
+            </div>
+            <div class="ppt-pool-grid" id="ppt-pool-grid">
+              ${poolCardsHTML}
             </div>
           </div>
         </div>
@@ -14194,6 +14771,7 @@
       syncCurrentState();
       const safeP = typeof wdpSanitizeProjects === 'function' ? wdpSanitizeProjects(P) : P;
       if (typeof syncMetaProjectFilter === 'function') syncMetaProjectFilter(false);
+      if (typeof syncMetaRoadmapSlots === 'function') syncMetaRoadmapSlots(false);
 
       // 2. Save memory to Firebase
       db.ref('/').set({
@@ -15080,6 +15658,7 @@
         let code = dataScript.textContent;
         const safeP = typeof wdpSanitizeProjects === 'function' ? wdpSanitizeProjects(P) : P;
         if (typeof syncMetaProjectFilter === 'function') syncMetaProjectFilter(false);
+        if (typeof syncMetaRoadmapSlots === 'function') syncMetaRoadmapSlots(false);
         const pJson = JSON.stringify(safeP, null, 2);
         const mJson = JSON.stringify(META, null, 2);
         const wdpJson = JSON.stringify(WDP, null, 2);
