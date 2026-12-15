@@ -4156,7 +4156,7 @@
                   <div class="wdp-card-head" style="margin-bottom:6px;">
                     <h2 class="wdp-card-title" style="font-size:14px;">เอกสาร 7 เฟส (KPI 1)</h2>
                     <label class="wdp-sync-toggle wdp-no-print">
-                      <input id="wdp-syncKpi1Checkbox" type="checkbox" checked onchange="toggleWdpSyncKpi1(this.checked)">
+                      <input id="wdp-syncKpi1Checkbox" class="wdp-check wdp-check-sm" type="checkbox" checked onchange="toggleWdpSyncKpi1(this.checked)">
                       Sync KPI 1
                     </label>
                   </div>
@@ -4179,7 +4179,12 @@
                 <div class="wdp-col-8 wdp-card wdp-avoid-break" style="padding:14px 16px;">
                   <div class="wdp-card-head" style="margin-bottom:4px;">
                     <span class="wdp-card-title" style="font-size:13px;">ความครบถ้วนแยกตามโฟลเดอร์ (01_TOR – 07_SAT)</span>
-                    <span class="wdp-card-sub" style="margin:0;font-size:11px;">คลิกช่องเอกสาร: ✅ ครบ • ⬜ ยังไม่ครบ • ➖ N/A</span>
+                    <div class="wdp-doc-legend">
+                      <span class="wdp-doc-legend-lbl">คลิกเพื่อสลับ:</span>
+                      <span class="wdp-doc-legend-item"><span class="wdp-doc-mini doc-done"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 8.4L6.5 11.7L12.8 4.6"/></svg></span>ครบ</span>
+                      <span class="wdp-doc-legend-item"><span class="wdp-doc-mini doc-pending"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="5.3"/><path d="M8 5.2V8.2L10 9.4"/></svg></span>ยังไม่ครบ</span>
+                      <span class="wdp-doc-legend-item"><span class="wdp-doc-mini doc-na"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><line x1="4.5" y1="8" x2="11.5" y2="8"/></svg></span>N/A</span>
+                    </div>
                   </div>
                   <div class="wdp-chart-box" style="height:98px;">
                     <canvas id="wdp-docStageChart"></canvas>
@@ -4245,7 +4250,7 @@
                   <div class="wdp-card-head" style="margin-bottom:6px;">
                     <h2 class="wdp-card-title" style="font-size:14px;">CAPEX &amp; Budget Control (KPI 4)</h2>
                     <label class="wdp-sync-toggle wdp-no-print">
-                      <input id="wdp-syncKpi4Checkbox" type="checkbox" checked onchange="toggleWdpSyncKpi4(this.checked)">
+                      <input id="wdp-syncKpi4Checkbox" class="wdp-check wdp-check-sm" type="checkbox" checked onchange="toggleWdpSyncKpi4(this.checked)">
                       Sync KPI 4
                     </label>
                   </div>
@@ -4287,34 +4292,37 @@
                   <div class="wdp-toolbar-left">
                     <div class="wdp-search-box">
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                      <input id="wdp-capexSearchInput" type="text" placeholder="ค้นหาโปรเจกต์ / เลข IO / AUC..." oninput="onWdpCapexSearch(this.value)">
+                      <input id="wdp-capexSearchInput" type="text" placeholder="ค้นหาชื่อ / IO / AUC..." style="width:205px;" oninput="onWdpCapexSearch(this.value)">
                     </div>
                     <div id="wdp-capexFilterPills" class="wdp-filter-pills">
                       <button type="button" data-filter="ALL" class="wdp-pill active" onclick="setWdpCapexFilter('ALL')">ทั้งหมด</button>
                       <button type="button" data-filter="HAS_BUDGET" class="wdp-pill" onclick="setWdpCapexFilter('HAS_BUDGET')">มี Budget</button>
                       <button type="button" data-filter="HAS_IO" class="wdp-pill" onclick="setWdpCapexFilter('HAS_IO')">มี IO / AUC</button>
+                      <button type="button" data-filter="HAS_PRPO" class="wdp-pill" onclick="setWdpCapexFilter('HAS_PRPO')">เปิด PR / PO</button>
                       <button type="button" data-filter="SAVING" class="wdp-pill" onclick="setWdpCapexFilter('SAVING')">ประหยัด (≤0%)</button>
                       <button type="button" data-filter="OVER" class="wdp-pill" onclick="setWdpCapexFilter('OVER')">เกินงบ (&gt;0%)</button>
                     </div>
                   </div>
                   <div class="wdp-toolbar-right">
-                    <span class="wdp-card-sub" style="margin:0;font-size:11px;">พิมพ์แก้เลข IO, AUC, Budget และใช้จริงในตารางได้ทันที (Auto-Save)</span>
+                    <span class="wdp-card-sub" style="margin:0;font-size:11px;">พิมพ์แก้เลข IO, AUC, PR &amp; PO, Budget และใช้จริงได้ทันที (Auto-Save)</span>
                   </div>
                 </div>
 
                 <div class="wdp-table-wrap">
-                  <table class="wdp-table" style="min-width:980px;">
+                  <table class="wdp-table" style="min-width:1180px;">
                     <thead>
                       <tr>
-                        <th class="wdp-no-print" style="width:38px;text-align:center;" title="คิดใน KPI 4">KPI</th>
-                        <th style="width:44px;text-align:center;">No.</th>
-                        <th class="wdp-sticky-col" style="min-width:230px;">โปรเจกต์ (จาก List ด้านซ้าย)</th>
-                        <th style="width:112px;">เลข IO</th>
-                        <th style="width:155px;">เลข AUC</th>
-                        <th style="width:120px;text-align:right;">Budget (฿)</th>
-                        <th style="width:120px;text-align:right;">ใช้จริง (฿)</th>
-                        <th style="width:108px;text-align:right;">ส่วนต่าง (฿)</th>
-                        <th style="width:86px;text-align:center;">Variance</th>
+                        <th class="wdp-no-print" style="width:34px;text-align:center;" title="คิดใน KPI 4">KPI</th>
+                        <th style="width:38px;text-align:center;">No.</th>
+                        <th class="wdp-sticky-col" style="min-width:190px;">โปรเจกต์ (จาก List ด้านซ้าย)</th>
+                        <th style="width:98px;">เลข IO</th>
+                        <th style="width:170px;">เลข AUC</th>
+                        <th style="width:162px;">Status PR &amp; PO</th>
+                        <th style="width:110px;text-align:right;">ใบเสนอราคา (฿)</th>
+                        <th style="width:106px;text-align:right;">Budget (฿)</th>
+                        <th style="width:106px;text-align:right;">ใช้จริง (฿)</th>
+                        <th style="width:96px;text-align:right;">ส่วนต่าง (฿)</th>
+                        <th style="width:74px;text-align:center;">Variance</th>
                       </tr>
                     </thead>
                     <tbody id="wdp-capexTableBody"></tbody>
@@ -4338,7 +4346,7 @@
                   <div style="display:flex;align-items:center;gap:6px;" class="wdp-no-print">
                     <button type="button" class="wdp-link-btn wdp-view-only" style="font-size:11px;padding:3px 7px;" onclick="toggleWdpEditMode()" title="เปิดโหมดแก้ไขเพื่อเพิ่มหรือลบข้อตัวชี้วัด">✎ เพิ่ม/ลดข้อ</button>
                     <label class="wdp-sync-toggle" style="font-size:11px;padding:3px 8px;">
-                      <input id="wdp-syncIdpCheckbox" type="checkbox" checked onchange="toggleWdpSyncIdp(this.checked)">
+                      <input id="wdp-syncIdpCheckbox" class="wdp-check wdp-check-sm" type="checkbox" checked onchange="toggleWdpSyncIdp(this.checked)">
                       Sync
                     </label>
                   </div>
@@ -5240,23 +5248,198 @@
     .wdp-proj-link:hover .wdp-proj-name { color: var(--blue); text-decoration: underline; }
     .wdp-proj-type-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
 
-    .wdp-doc-btn {
-      width: 28px;
-      height: 26px;
-      border-radius: 7px;
-      border: 1px solid var(--wdp-border);
-      background: var(--wdp-surface-alt);
+    /* Sleek Custom Checkboxes (.wdp-check) */
+    .wdp-check {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 5.5px;
+      border: 1.5px solid #CBD5E1;
+      background: #FFFFFF;
+      display: inline-grid;
+      place-content: center;
       cursor: pointer;
-      font-size: 12.5px;
+      vertical-align: middle;
+      flex-shrink: 0;
+      margin: 0;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+      transition: background 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease, transform 0.1s ease !important;
+    }
+    [data-theme="dark"] .wdp-check {
+      border-color: rgba(148, 163, 184, 0.45);
+      background: rgba(15, 23, 42, 0.55);
+    }
+    .wdp-check::after {
+      content: "";
+      width: 11px;
+      height: 11px;
+      transform: scale(0);
+      transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1);
+      background-repeat: no-repeat;
+      background-position: center;
+      background-size: contain;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23ffffff' stroke-width='2.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8.4L6.4 11.8L13 4.5'/%3E%3C/svg%3E");
+    }
+    .wdp-check:hover {
+      border-color: #3B82F6;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.13);
+    }
+    .wdp-check:active { transform: scale(0.92); }
+    .wdp-check:checked {
+      background: linear-gradient(135deg, #3B82F6, #2563EB);
+      border-color: #2563EB;
+      box-shadow: 0 1px 3px rgba(37, 99, 235, 0.32);
+    }
+    .wdp-check:checked::after { transform: scale(1); }
+    .wdp-check-green:hover {
+      border-color: #10B981;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.14);
+    }
+    .wdp-check-green:checked {
+      background: linear-gradient(135deg, #10B981, #059669);
+      border-color: #059669;
+      box-shadow: 0 1px 3px rgba(5, 150, 105, 0.32);
+    }
+    .wdp-check-sm {
+      width: 15px;
+      height: 15px;
+      border-radius: 4.5px;
+    }
+    .wdp-check-sm::after { width: 9.5px; height: 9.5px; }
+
+    /* Sleek 7-Folder Document Status Buttons & Legend */
+    .wdp-doc-legend {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 11px;
+      color: var(--t2);
+      font-weight: 500;
+    }
+    .wdp-doc-legend-lbl { color: var(--t3); font-size: 10.5px; }
+    .wdp-doc-legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+    .wdp-doc-mini {
+      width: 17px;
+      height: 17px;
+      border-radius: 5px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      transition: transform 0.12s ease, border-color 0.14s ease !important;
+      flex-shrink: 0;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
     }
-    .wdp-doc-btn:hover { transform: scale(1.08); border-color: var(--blue); }
-    .wdp-doc-btn.doc-done { background: var(--green-s); border-color: rgba(16, 185, 129, 0.4); }
-    .wdp-doc-btn.doc-pending { background: var(--amber-s); border-color: rgba(245, 158, 11, 0.45); }
-    .wdp-doc-btn.doc-na { background: var(--wdp-pill-bg); border-color: var(--wdp-border); opacity: 0.6; }
+    .wdp-doc-mini svg { width: 11px; height: 11px; display: block; }
+    .wdp-doc-mini.doc-done {
+      background: linear-gradient(135deg, #10B981, #059669);
+      color: #FFFFFF;
+      box-shadow: 0 1px 2px rgba(5, 150, 105, 0.25);
+    }
+    .wdp-doc-mini.doc-pending {
+      background: #FFFBEB;
+      border: 1.5px dashed #F59E0B;
+      color: #D97706;
+    }
+    [data-theme="dark"] .wdp-doc-mini.doc-pending {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: rgba(251, 191, 36, 0.72);
+      color: #FBBF24;
+    }
+    .wdp-doc-mini.doc-na {
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      color: #94A3B8;
+    }
+    [data-theme="dark"] .wdp-doc-mini.doc-na {
+      background: rgba(148, 163, 184, 0.08);
+      border-color: rgba(148, 163, 184, 0.22);
+      color: #64748B;
+    }
+
+    .wdp-doc-btn {
+      width: 26px;
+      height: 26px;
+      padding: 0;
+      border-radius: 8px;
+      border: 1px solid var(--wdp-border);
+      background: var(--wdp-surface-alt);
+      color: var(--t3);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      vertical-align: middle;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+      transition: transform 0.12s ease, background 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease, color 0.14s ease !important;
+    }
+    .wdp-doc-svg { width: 14px; height: 14px; display: block; flex-shrink: 0; }
+    .wdp-doc-btn:hover { transform: translateY(-1px) scale(1.06); }
+    .wdp-doc-btn:active { transform: scale(0.93); }
+    .wdp-doc-btn.doc-done {
+      background: linear-gradient(135deg, #10B981, #059669);
+      border-color: #059669;
+      color: #FFFFFF;
+      box-shadow: 0 1px 3px rgba(5, 150, 105, 0.28);
+    }
+    .wdp-doc-btn.doc-done:hover {
+      background: linear-gradient(135deg, #059669, #047857);
+      border-color: #047857;
+      box-shadow: 0 3px 8px rgba(5, 150, 105, 0.36);
+    }
+    [data-theme="dark"] .wdp-doc-btn.doc-done {
+      border-color: rgba(52, 211, 153, 0.48);
+      box-shadow: 0 1px 4px rgba(16, 185, 129, 0.24);
+    }
+    .wdp-doc-btn.doc-pending {
+      background: #FFFBEB;
+      border: 1.5px dashed #F59E0B;
+      color: #D97706;
+    }
+    .wdp-doc-btn.doc-pending:hover {
+      background: #FEF3C7;
+      border-style: solid;
+      border-color: #D97706;
+      box-shadow: 0 2px 6px rgba(245, 158, 11, 0.24);
+    }
+    [data-theme="dark"] .wdp-doc-btn.doc-pending {
+      background: rgba(245, 158, 11, 0.14);
+      border-color: rgba(251, 191, 36, 0.72);
+      color: #FBBF24;
+    }
+    [data-theme="dark"] .wdp-doc-btn.doc-pending:hover {
+      background: rgba(245, 158, 11, 0.24);
+      border-style: solid;
+      border-color: #FBBF24;
+    }
+    .wdp-doc-btn.doc-na {
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      color: #94A3B8;
+    }
+    .wdp-doc-btn.doc-na:hover {
+      background: #F1F5F9;
+      border-color: #CBD5E1;
+      color: #475569;
+    }
+    [data-theme="dark"] .wdp-doc-btn.doc-na {
+      background: rgba(148, 163, 184, 0.06);
+      border-color: rgba(148, 163, 184, 0.18);
+      color: #64748B;
+    }
+    [data-theme="dark"] .wdp-doc-btn.doc-na:hover {
+      background: rgba(148, 163, 184, 0.16);
+      border-color: rgba(148, 163, 184, 0.36);
+      color: #CBD5E1;
+    }
 
     .wdp-remark-input {
       width: 100%;
@@ -5372,6 +5555,46 @@
       border-radius: 4px;
       flex-shrink: 0;
     }
+    .wdp-prpo-select {
+      width: 100%;
+      font-family: var(--wdp-font);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 7px;
+      border: 1px solid var(--wdp-border);
+      cursor: pointer;
+      outline: none;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    .wdp-prpo-select:focus { box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.25); }
+    .prpo-none { background: #F1F5F9; color: #64748B; border-color: #CBD5E1; }
+    .prpo-quot { background: #EEF2FF; color: #4338CA; border-color: #C7D2FE; }
+    .prpo-capex { background: #F5F3FF; color: #6D28D9; border-color: #DDD6FE; }
+    .prpo-prdraft { background: #FFFBEB; color: #B45309; border-color: #FDE68A; }
+    .prpo-prapp { background: #EFF6FF; color: #1D4ED8; border-color: #BFDBFE; }
+    .prpo-po { background: #ECFEFF; color: #0E7490; border-color: #A5F3FC; }
+    .prpo-deliv { background: #FFF7ED; color: #C2410C; border-color: #FED7AA; }
+    .prpo-closed { background: #ECFDF5; color: #047857; border-color: #A7F3D0; }
+    [data-theme="dark"] .prpo-none { background: rgba(148,163,184,0.14); color: #94A3B8; border-color: rgba(148,163,184,0.28); }
+    [data-theme="dark"] .prpo-quot { background: rgba(99,102,241,0.2); color: #A5B4FC; border-color: rgba(165,180,252,0.35); }
+    [data-theme="dark"] .prpo-capex { background: rgba(139,92,246,0.18); color: #C4B5FD; border-color: rgba(196,181,253,0.35); }
+    [data-theme="dark"] .prpo-prdraft { background: rgba(245,158,11,0.18); color: #FBBF24; border-color: rgba(251,191,36,0.35); }
+    [data-theme="dark"] .prpo-prapp { background: rgba(59,130,246,0.18); color: #60A5FA; border-color: rgba(96,165,250,0.35); }
+    [data-theme="dark"] .prpo-po { background: rgba(6,182,212,0.18); color: #22D3EE; border-color: rgba(34,211,238,0.35); }
+    [data-theme="dark"] .prpo-deliv { background: rgba(234,88,12,0.18); color: #FB923C; border-color: rgba(251,146,60,0.35); }
+    [data-theme="dark"] .prpo-closed { background: rgba(16,185,129,0.18); color: #34D399; border-color: rgba(52,211,153,0.35); }
+    .wdp-prpo-pill-sm {
+      display: inline-block;
+      margin-top: 2px;
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-family: 'Prompt', var(--fb);
+      font-size: 9.5px;
+      font-weight: 700;
+      border: 1px solid transparent;
+    }
 
     /* Tab 4: IDP */
     .wdp-idp-summary-list {
@@ -5464,7 +5687,8 @@
       border-color: rgba(16, 185, 129, 0.35);
       color: var(--t1);
     }
-    .wdp-metric-item input[type="checkbox"] { margin-top: 2px; accent-color: #059669; flex-shrink: 0; cursor: pointer; }
+    .wdp-metric-item .wdp-check { margin-top: 1px; }
+    .wdp-edit-mode .wdp-metric-item .wdp-check { margin-top: 0; }
     .wdp-metric-del-btn {
       width: 24px;
       height: 24px;
@@ -5581,21 +5805,61 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 2px;
-      padding: 6px 5px;
-      border-radius: 9px;
+      gap: 5px;
+      padding: 8px 6px 7px;
+      border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--slate-s);
       cursor: pointer;
       font-family: 'Inter', var(--fb);
-      transition: transform 0.12s ease, border-color 0.14s ease !important;
+      transition: transform 0.12s ease, border-color 0.14s ease, box-shadow 0.14s ease !important;
     }
-    .det-wdp-doc-pill:hover { transform: translateY(-1px); border-color: var(--blue); }
-    .det-wdp-doc-pill.doc-done { background: var(--green-s); border-color: rgba(16, 185, 129, 0.4); }
+    .det-wdp-doc-pill:hover { transform: translateY(-1px); border-color: var(--blue); box-shadow: var(--shadow-sm); }
+    .det-wdp-doc-pill:active { transform: scale(0.96); }
+    .det-wdp-doc-pill.doc-done { background: var(--green-s); border-color: rgba(16, 185, 129, 0.38); }
     .det-wdp-doc-pill.doc-pending { background: var(--amber-s); border-color: rgba(245, 158, 11, 0.45); }
-    .det-wdp-doc-pill.doc-na { opacity: 0.6; }
-    .det-wdp-doc-name { font-size: 10px; font-weight: 700; color: var(--t2); }
-    .det-wdp-doc-ico { font-size: 14px; line-height: 1.1; }
+    .det-wdp-doc-pill.doc-na { background: transparent; border-color: var(--border); }
+    .det-wdp-doc-name { font-size: 10.5px; font-weight: 700; color: var(--t2); }
+    .det-wdp-doc-pill.doc-done .det-wdp-doc-name { color: #047857; }
+    [data-theme="dark"] .det-wdp-doc-pill.doc-done .det-wdp-doc-name { color: #6EE7B7; }
+    .det-wdp-doc-pill.doc-pending .det-wdp-doc-name { color: #B45309; }
+    [data-theme="dark"] .det-wdp-doc-pill.doc-pending .det-wdp-doc-name { color: #FCD34D; }
+    .det-wdp-doc-pill.doc-na .det-wdp-doc-name { color: var(--t3); }
+    .det-wdp-doc-ico {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .det-wdp-doc-pill.doc-done .det-wdp-doc-ico {
+      background: linear-gradient(135deg, #10B981, #059669);
+      color: #FFFFFF;
+      box-shadow: 0 1px 3px rgba(5, 150, 105, 0.28);
+    }
+    .det-wdp-doc-pill.doc-pending .det-wdp-doc-ico {
+      background: #FFFBEB;
+      border: 1.5px dashed #F59E0B;
+      color: #D97706;
+    }
+    [data-theme="dark"] .det-wdp-doc-pill.doc-pending .det-wdp-doc-ico {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: rgba(251, 191, 36, 0.72);
+      color: #FBBF24;
+    }
+    .det-wdp-doc-pill.doc-na .det-wdp-doc-ico {
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      color: #94A3B8;
+    }
+    [data-theme="dark"] .det-wdp-doc-pill.doc-na .det-wdp-doc-ico {
+      background: rgba(148, 163, 184, 0.08);
+      border-color: rgba(148, 163, 184, 0.22);
+      color: #64748B;
+    }
 
     /* Modal & Toast */
     .wdp-modal {
@@ -10867,6 +11131,16 @@
       installation: 'Inst',
       sat: 'SAT'
     };
+    const WDP_PRPO_OPTIONS = [
+      { value: 'Not Started', label: 'ยังไม่เปิด PR', cls: 'prpo-none' },
+      { value: 'Quotation Received', label: 'ขอใบเสนอราคาแล้ว', cls: 'prpo-quot' },
+      { value: 'CAPEX Process', label: 'รอขอ CAPEX', cls: 'prpo-capex' },
+      { value: 'PR Draft', label: 'กำลังเปิด PR', cls: 'prpo-prdraft' },
+      { value: 'PR Approved', label: 'เปิด PR แล้ว', cls: 'prpo-prapp' },
+      { value: 'PO Issued', label: 'ออก PO แล้ว', cls: 'prpo-po' },
+      { value: 'Delivering', label: 'รอส่งมอบ/ติดตั้ง', cls: 'prpo-deliv' },
+      { value: 'Paid / Closed', label: 'จ่ายครบ / ปิด PO', cls: 'prpo-closed' }
+    ];
 
     /*WDP_DATA_START*/
     const DEFAULT_WDP = {
@@ -11823,16 +12097,19 @@
         ${FP.length === 0 ? `<tr><td colspan="8" style="text-align:center;padding:32px;color:var(--t4);font-size:13px">No projects selected in filter</td></tr>` :
           P.map((p, i) => {
             if (!overviewFilter.has(i)) return '';
-            const cap = typeof ensureProjectCapex === 'function' ? ensureProjectCapex(p) : { ioNo: p.io || '', auc: '', budget: null, actualCost: null };
-            const ioCell = (cap.ioNo || cap.auc)
-              ? `${cap.ioNo ? `<div style="font-family:var(--fm);font-size:11px;font-weight:700;color:var(--blue)">IO: ${cap.ioNo}</div>` : ''}${cap.auc ? `<div style="font-family:var(--fm);font-size:10px;color:var(--t3)">AUC: ${cap.auc}</div>` : ''}`
+            const cap = typeof ensureProjectCapex === 'function' ? ensureProjectCapex(p) : { ioNo: p.io || '', auc: '', budget: null, actualCost: null, prPoStatus: 'Not Started' };
+            const prpoMeta = typeof wdpPrPoMeta === 'function' ? wdpPrPoMeta(cap.prPoStatus) : null;
+            const prpoTag = (prpoMeta && cap.prPoStatus !== 'Not Started') ? `<div><span class="wdp-prpo-pill-sm ${prpoMeta.cls}">${prpoMeta.label}</span></div>` : '';
+            const ioCell = (cap.ioNo || cap.auc || prpoTag)
+              ? `${cap.ioNo ? `<div style="font-family:var(--fm);font-size:11px;font-weight:700;color:var(--blue)">IO: ${cap.ioNo}</div>` : ''}${cap.auc ? `<div style="font-family:var(--fm);font-size:10px;color:var(--t3)">AUC: ${cap.auc}</div>` : ''}${prpoTag}`
               : `<span style="font-family:var(--fm);font-size:11px;color:var(--t4)">${p.io && p.io !== '-' && p.io !== 'TBD' ? p.io : '—'}</span>`;
             const hasBud = cap.budget !== null && cap.budget > 0;
+            const hasQuot = cap.quotationPrice !== null && cap.quotationPrice > 0;
             const hasAct = cap.actualCost !== null && cap.actualCost >= 0;
             const varPct = (hasBud && hasAct) ? ((cap.actualCost - cap.budget) / cap.budget) * 100 : null;
             const budCell = hasBud
-              ? `<div style="font-family:var(--fm);font-size:11.5px;font-weight:700;color:var(--t1)">฿${Math.round(cap.budget).toLocaleString('en-US')}</div>${varPct !== null ? `<div style="font-family:var(--fm);font-size:10px;font-weight:700;color:${varPct <= 0 ? '#059669' : '#DC2626'}">${varPct > 0 ? '+' : ''}${varPct.toFixed(1)}%</div>` : ''}`
-              : `<span style="font-family:var(--fm);font-size:11px;color:var(--t4)">—</span>`;
+              ? `<div style="font-family:var(--fm);font-size:11.5px;font-weight:700;color:var(--t1)">฿${Math.round(cap.budget).toLocaleString('en-US')}</div>${varPct !== null ? `<div style="font-family:var(--fm);font-size:10px;font-weight:700;color:${varPct <= 0 ? '#059669' : '#DC2626'}">${varPct > 0 ? '+' : ''}${varPct.toFixed(1)}%</div>` : (hasQuot ? `<div style="font-family:var(--fm);font-size:10px;color:var(--t3)">QT ฿${Math.round(cap.quotationPrice).toLocaleString('en-US')}</div>` : '')}`
+              : (hasQuot ? `<div style="font-family:var(--fm);font-size:11px;font-weight:600;color:#4338CA">QT ฿${Math.round(cap.quotationPrice).toLocaleString('en-US')}</div>` : `<span style="font-family:var(--fm);font-size:11px;color:var(--t4)">—</span>`);
             return `
           <tr onclick="openDetail(${i})" class="stagger-item" style="--i: ${i}">
             <td class="td-no">${p.num}</td>
@@ -11918,22 +12195,27 @@
         }
         </div>
       </div>
-      <div class="irow c3">
+      <div class="irow c4">
+        <div class="icell">
+          <div class="ilab">Status PR &amp; PO</div>
+          ${typeof wdpPrPoSelectHtml === 'function' ? wdpPrPoSelectHtml(i, cap.prPoStatus, true) : `<div class="ival">${cap.prPoStatus || '—'}</div>`}
+        </div>
+        <div class="icell">
+          <div class="ilab">ราคาใบเสนอราคา (฿)</div>
+          <div class="ival mono" data-key="quotationPrice" ${ed}>${cap.quotationPrice !== null ? Math.round(cap.quotationPrice).toLocaleString('en-US') : (editMode ? '' : '—')}</div>
+        </div>
         <div class="icell">
           <div class="ilab">CAPEX Budget (฿)</div>
           <div class="ival mono" data-key="budget" ${ed}>${cap.budget !== null ? Math.round(cap.budget).toLocaleString('en-US') : (editMode ? '' : '—')}</div>
         </div>
         <div class="icell">
-          <div class="ilab">Actual Spend (฿)</div>
-          <div class="ival mono" data-key="actualCost" ${ed}>${cap.actualCost !== null ? Math.round(cap.actualCost).toLocaleString('en-US') : (editMode ? '' : '—')}</div>
-        </div>
-        <div class="icell">
           <div class="ilab" style="display:flex;justify-content:space-between;align-items:center;">
-            <span>Budget Variance</span>
+            <span>Actual Spend (฿)</span>
             <button type="button" onclick="openWdpCapexView()" style="border:none;background:transparent;color:var(--blue);font-size:10px;font-weight:700;cursor:pointer;padding:0;">CAPEX List →</button>
           </div>
-          <div class="ival mono" style="color:${capVar === null ? 'var(--t4)' : capVar <= 0 ? '#059669' : '#DC2626'}">
-            ${capVar === null ? '—' : `${capVar > 0 ? '+' : ''}${capVar.toFixed(1)}% (${capDiff > 0 ? '+' : ''}฿${Math.round(capDiff).toLocaleString('en-US')})`}
+          <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;">
+            <div class="ival mono" data-key="actualCost" ${ed}>${cap.actualCost !== null ? Math.round(cap.actualCost).toLocaleString('en-US') : (editMode ? '' : '—')}</div>
+            ${capVar !== null ? `<span class="wdp-num" style="font-size:11px;font-weight:700;color:${capVar <= 0 ? '#059669' : '#DC2626'}">${capVar > 0 ? '+' : ''}${capVar.toFixed(1)}%</span>` : ''}
           </div>
         </div>
       </div>
@@ -13676,7 +13958,7 @@
             let val = el.innerText.trim();
             if (key === 'pct') {
               p[key] = Math.min(100, Math.max(0, parseInt(val.replace('%', '')) || 0));
-            } else if (key === 'budget' || key === 'actualCost') {
+            } else if (key === 'budget' || key === 'actualCost' || key === 'quotationPrice') {
               const cleaned = val.replace(/[฿,\s—-]/g, '');
               p[key] = cleaned === '' ? null : (isNaN(parseFloat(cleaned)) ? null : Math.max(0, parseFloat(cleaned)));
             } else if (key === 'ioNo' || key === 'auc') {
@@ -15177,11 +15459,39 @@
       return { ioNo: s, auc: '' };
     }
 
+    function wdpPrPoMeta(val) {
+      return WDP_PRPO_OPTIONS.find(o => o.value === val) || WDP_PRPO_OPTIONS[0];
+    }
+
+    function autoInferPrPoStatus(p) {
+      const stLower = String(p.status || '').toLowerCase();
+      const pct = parseInt(p.pct, 10) || 0;
+      if (pct >= 98 || stLower.includes('จ่ายเงินงวดสุดท้าย')) return 'Paid / Closed';
+      if (wdpHasTaskMatch(p, /\bpo\b/i) || (pct >= 85 && p.type === 'Machine')) return 'PO Issued';
+      if (wdpHasTaskMatch(p, /\bpr\b/i)) return 'PR Approved';
+      if (stLower.includes('capex')) return 'CAPEX Process';
+      if (stLower.includes('ขอใบเสนอราคา') || stLower.includes('ได้ราคาครบแล้ว')) return 'Quotation Received';
+      return 'Not Started';
+    }
+
+    function wdpPrPoSelectHtml(pIdx, currentVal, fromDetail = false) {
+      const meta = wdpPrPoMeta(currentVal);
+      return `<select class="wdp-prpo-select ${meta.cls}" onchange="onWdpPrPoChange(${pIdx}, this.value, this, ${fromDetail ? 'true' : 'false'})">${WDP_PRPO_OPTIONS.map(o => `<option value="${o.value}" ${o.value === meta.value ? 'selected' : ''}>${o.label}</option>`).join('')}</select>`;
+    }
+
     function ensureProjectCapex(p) {
-      if (!p) return { ioNo: '', auc: '', budget: null, actualCost: null, includeInBudget: true };
+      if (!p) return { ioNo: '', auc: '', prPoStatus: 'Not Started', quotationPrice: null, budget: null, actualCost: null, includeInBudget: true };
       const parsed = parseProjectIoAuc(p.io);
       if (typeof p.ioNo !== 'string') p.ioNo = parsed.ioNo;
       if (typeof p.auc !== 'string') p.auc = parsed.auc;
+      if (!p.prPoStatus || !WDP_PRPO_OPTIONS.some(o => o.value === p.prPoStatus)) {
+        p.prPoStatus = autoInferPrPoStatus(p);
+      }
+      if (p.quotationPrice === undefined || p.quotationPrice === '') p.quotationPrice = null;
+      else if (p.quotationPrice !== null) {
+        const n = Number(p.quotationPrice);
+        p.quotationPrice = Number.isFinite(n) && n >= 0 ? n : null;
+      }
       if (p.budget === undefined || p.budget === '') p.budget = null;
       else if (p.budget !== null) {
         const n = Number(p.budget);
@@ -15197,6 +15507,8 @@
       return {
         ioNo: p.ioNo,
         auc: p.auc,
+        prPoStatus: p.prPoStatus,
+        quotationPrice: p.quotationPrice,
         budget: p.budget,
         actualCost: p.actualCost,
         includeInBudget: w.includeInBudget
@@ -15244,6 +15556,7 @@
     }
 
     function calcCapexStats() {
+      let totalQuotation = 0;
       let totalBudget = 0;
       let totalActual = 0;
       let matchedBudget = 0;
@@ -15251,11 +15564,14 @@
       let budgetedCount = 0;
       let matchedCount = 0;
       let ioCount = 0;
+      let poCount = 0;
       const chartItems = [];
 
       P.forEach((p, idx) => {
         const cap = ensureProjectCapex(p);
         if (cap.ioNo || cap.auc) ioCount++;
+        if (['PO Issued', 'Delivering', 'Paid / Closed'].includes(cap.prPoStatus)) poCount++;
+        if (cap.quotationPrice !== null && cap.quotationPrice > 0 && cap.includeInBudget) totalQuotation += cap.quotationPrice;
         const hasBud = cap.budget !== null && cap.budget > 0;
         const hasAct = cap.actualCost !== null && cap.actualCost >= 0;
         if (hasBud) {
@@ -15282,6 +15598,7 @@
       const matchedDiff = matchedBudget > 0 ? (matchedActual - matchedBudget) : null;
       const variancePct = matchedBudget > 0 ? Math.round(((matchedActual - matchedBudget) / matchedBudget) * 1000) / 10 : null;
       return {
+        totalQuotation,
         totalBudget,
         totalActual,
         matchedBudget,
@@ -15291,6 +15608,7 @@
         budgetedCount,
         matchedCount,
         ioCount,
+        poCount,
         chartItems
       };
     }
@@ -15691,9 +16009,13 @@
     }
 
     function wdpDocIcon(state) {
-      if (state === 'done') return '✅';
-      if (state === 'pending') return '⬜';
-      return '➖';
+      if (state === 'done') {
+        return `<svg class="wdp-doc-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.2 8.4L6.5 11.7L12.8 4.6"/></svg>`;
+      }
+      if (state === 'pending') {
+        return `<svg class="wdp-doc-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="5.3"/><path d="M8 5.2V8.2L10 9.4"/></svg>`;
+      }
+      return `<svg class="wdp-doc-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><line x1="4.5" y1="8" x2="11.5" y2="8"/></svg>`;
     }
 
     function wdpDocTitle(state) {
@@ -15754,7 +16076,7 @@
         return `
           <tr class="${w.includeInKpi ? '' : 'wdp-row-excluded'}">
             <td style="text-align:center;" class="wdp-no-print">
-              <input type="checkbox" ${w.includeInKpi ? 'checked' : ''} style="width:14px;height:14px;accent-color:#2563EB;cursor:pointer;" title="คิดโปรเจกต์นี้ใน KPI 1" onchange="toggleWdpProjectInclude(${idx}, this.checked)">
+              <input type="checkbox" class="wdp-check" ${w.includeInKpi ? 'checked' : ''} title="คิดโปรเจกต์นี้ใน KPI 1" onchange="toggleWdpProjectInclude(${idx}, this.checked)">
             </td>
             <td class="wdp-proj-num-cell">${wdpEsc(wdpDisplayNum(p.num))}</td>
             <td class="wdp-sticky-col">
@@ -15832,9 +16154,11 @@
           <tr>
             <td class="wdp-no-print"></td>
             <td></td>
-            <td class="wdp-sticky-col">รวม CAPEX ที่คิดใน KPI 4 (${capStats.budgetedCount} โปรเจกต์มีงบ • ${capStats.ioCount} มี IO/AUC)</td>
+            <td class="wdp-sticky-col">รวม CAPEX (${capStats.budgetedCount} มีงบ • ${capStats.ioCount} มี IO/AUC • ${capStats.poCount || 0} ออก PO แล้ว)</td>
             <td></td>
             <td></td>
+            <td></td>
+            <td class="wdp-num" style="text-align:right;color:#4338CA;">${capStats.totalQuotation > 0 ? wdpFmtBaht(capStats.totalQuotation) : '—'}</td>
             <td class="wdp-num" style="text-align:right;">${wdpFmtBaht(capStats.totalBudget)}</td>
             <td class="wdp-num" style="text-align:right;color:var(--blue);">${wdpFmtBaht(capStats.totalActual)}</td>
             <td class="wdp-num" style="text-align:right;color:${diffColor};">${wdpFmtBahtSigned(capStats.matchedDiff)}</td>
@@ -15860,21 +16184,24 @@
       }).filter(({ p, cap, hasBud, varPct }) => {
         if (wdpCapexFilter === 'HAS_BUDGET' && !hasBud) return false;
         if (wdpCapexFilter === 'HAS_IO' && !cap.ioNo && !cap.auc) return false;
+        if (wdpCapexFilter === 'HAS_PRPO' && !['PR Draft', 'PR Approved', 'PO Issued', 'Delivering', 'Paid / Closed'].includes(cap.prPoStatus)) return false;
         if (wdpCapexFilter === 'SAVING' && (varPct === null || varPct > 0)) return false;
         if (wdpCapexFilter === 'OVER' && (varPct === null || varPct <= 0)) return false;
         if (!q) return true;
-        const hay = `${p.num || ''} ${wdpCleanName(p.name)} ${cap.ioNo} ${cap.auc} ${p.io || ''}`.toLowerCase();
+        const prLabel = wdpPrPoMeta(cap.prPoStatus).label;
+        const hay = `${p.num || ''} ${wdpCleanName(p.name)} ${cap.ioNo} ${cap.auc} ${cap.prPoStatus} ${prLabel} ${p.io || ''}`.toLowerCase();
         return hay.includes(q);
       });
 
       if (rows.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;padding:24px;color:var(--t3);">ไม่พบโปรเจกต์ที่ตรงกับเงื่อนไข</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="11" style="text-align:center;padding:24px;color:var(--t3);">ไม่พบโปรเจกต์ที่ตรงกับเงื่อนไข</td></tr>`;
         return;
       }
 
       tbody.innerHTML = rows.map(({ p, idx, cap, hasBud, hasAct }) => {
         const diff = (hasBud && hasAct) ? (cap.actualCost - cap.budget) : null;
         const diffColor = diff === null ? 'var(--t4)' : diff <= 0 ? '#059669' : '#DC2626';
+        const quotStr = cap.quotationPrice !== null ? Math.round(cap.quotationPrice).toLocaleString('en-US') : '';
         const budStr = cap.budget !== null ? Math.round(cap.budget).toLocaleString('en-US') : '';
         const actStr = cap.actualCost !== null ? Math.round(cap.actualCost).toLocaleString('en-US') : '';
         const typeDotColor = p.type === 'Machine' ? '#3B82F6' : '#8B5CF6';
@@ -15882,31 +16209,55 @@
         return `
           <tr class="${cap.includeInBudget ? '' : 'wdp-row-excluded'}">
             <td style="text-align:center;" class="wdp-no-print">
-              <input type="checkbox" ${cap.includeInBudget ? 'checked' : ''} style="width:14px;height:14px;accent-color:#2563EB;cursor:pointer;" title="คิดโปรเจกต์นี้ใน KPI 4" onchange="toggleWdpCapexInclude(${idx}, this.checked)">
+              <input type="checkbox" class="wdp-check" ${cap.includeInBudget ? 'checked' : ''} title="คิดโปรเจกต์นี้ใน KPI 4" onchange="toggleWdpCapexInclude(${idx}, this.checked)">
             </td>
             <td class="wdp-proj-num-cell">${wdpEsc(wdpDisplayNum(p.num))}</td>
-            <td class="wdp-sticky-col">
-              <div class="wdp-proj-link" onclick="wdpOpenProjectDetail(${idx})" title="คลิกเพื่อเปิด Project Detail">
-                <span class="wdp-proj-name" style="max-width:250px;">${wdpEsc(wdpCleanName(p.name))}</span>
+            <td class="wdp-sticky-col" style="max-width:240px;">
+              <div class="wdp-proj-link" onclick="wdpOpenProjectDetail(${idx})" title="${wdpEsc(wdpCleanName(p.name))} — คลิกเพื่อเปิด Project Detail">
+                <span class="wdp-proj-name" style="max-width:none;flex:1;min-width:0;">${wdpEsc(wdpCleanName(p.name))}</span>
                 <span class="wdp-proj-type-dot" style="background:${typeDotColor};"></span>
               </div>
             </td>
-            <td>
+            <td style="min-width:96px;">
               <input type="text" class="wdp-capex-input" value="${wdpEsc(cap.ioNo)}" placeholder="เลข IO..." oninput="onWdpCapexFieldInput(${idx}, 'ioNo', this.value)">
             </td>
-            <td>
+            <td style="min-width:168px;">
               <input type="text" class="wdp-capex-input" value="${wdpEsc(cap.auc)}" placeholder="เลข AUC..." oninput="onWdpCapexFieldInput(${idx}, 'auc', this.value)">
             </td>
-            <td>
+            <td style="min-width:160px;">
+              ${wdpPrPoSelectHtml(idx, cap.prPoStatus, false)}
+            </td>
+            <td style="min-width:96px;">
+              <input type="text" inputmode="decimal" class="wdp-capex-input wdp-capex-num-input" value="${wdpEsc(quotStr)}" placeholder="0" oninput="onWdpCapexFieldInput(${idx}, 'quotationPrice', this.value)" onblur="onWdpCapexNumBlur(this, ${idx}, 'quotationPrice')">
+            </td>
+            <td style="min-width:96px;">
               <input type="text" inputmode="decimal" class="wdp-capex-input wdp-capex-num-input" value="${wdpEsc(budStr)}" placeholder="0" oninput="onWdpCapexFieldInput(${idx}, 'budget', this.value)" onblur="onWdpCapexNumBlur(this, ${idx}, 'budget')">
             </td>
-            <td>
+            <td style="min-width:96px;">
               <input type="text" inputmode="decimal" class="wdp-capex-input wdp-capex-num-input" value="${wdpEsc(actStr)}" placeholder="0" oninput="onWdpCapexFieldInput(${idx}, 'actualCost', this.value)" onblur="onWdpCapexNumBlur(this, ${idx}, 'actualCost')">
             </td>
             <td id="wdp-capex-diff-${idx}" class="wdp-num" style="text-align:right;font-weight:700;color:${diffColor};">${wdpFmtBahtSigned(diff)}</td>
             <td id="wdp-capex-var-${idx}" style="text-align:center;">${wdpCapexVarBadgeHtml(cap.budget, cap.actualCost)}</td>
           </tr>`;
       }).join('');
+    }
+
+    function onWdpPrPoChange(pIdx, val, selectEl, fromDetail = false) {
+      const p = P[pIdx];
+      if (!p) return;
+      ensureProjectCapex(p);
+      p.prPoStatus = val;
+      const meta = wdpPrPoMeta(val);
+      if (selectEl) {
+        selectEl.className = `wdp-prpo-select ${meta.cls}`;
+      }
+      const capStats = calcCapexStats();
+      renderWdpCapexSummaryAndFooter(capStats);
+      if (fromDetail && document.getElementById('v-wdp')?.classList.contains('on')) {
+        renderWdpCapexTab(capStats);
+      }
+      buildOverview();
+      persistWdpLocalAndCloud(false);
     }
 
     function onWdpCapexFieldInput(pIdx, field, val) {
@@ -15916,7 +16267,7 @@
       if (field === 'ioNo' || field === 'auc') {
         p[field] = String(val || '').trim();
         syncProjectIoCombined(p);
-      } else if (field === 'budget' || field === 'actualCost') {
+      } else if (field === 'budget' || field === 'actualCost' || field === 'quotationPrice') {
         p[field] = wdpParseNumInput(val);
       }
 
@@ -16179,7 +16530,7 @@
                 ${cTot === 0 ? `<div style="font-size:11.5px;color:var(--t4);text-align:center;padding:8px;border:1px dashed var(--wdp-border);border-radius:8px;">ยังไม่มีตัวชี้วัด กด "+ เพิ่มข้อ" ด้านล่างเพื่อเพิ่ม</div>` : ''}
                 ${c.metrics.map((m, mi) => `
                   <div class="wdp-metric-item ${m.done ? 'done' : ''}" style="${wdpEditMode ? 'cursor:default;align-items:center;' : ''}" ${wdpEditMode ? '' : `onclick="toggleWdpCompMetric(${ci}, ${mi}, ${!m.done})"`}>
-                    <input type="checkbox" ${m.done ? 'checked' : ''} onclick="event.stopPropagation();" onchange="toggleWdpCompMetric(${ci}, ${mi}, this.checked)">
+                    <input type="checkbox" class="wdp-check wdp-check-green" ${m.done ? 'checked' : ''} onclick="event.stopPropagation();" onchange="toggleWdpCompMetric(${ci}, ${mi}, this.checked)">
                     <span class="wdp-view-only" style="flex:1;">${wdpEsc(m.text)}</span>
                     <input type="text" id="wdp-comp-metric-${ci}-${mi}" class="wdp-edit-only wdp-inline-input" style="font-size:11.5px;padding:3px 7px;flex:1;" value="${wdpEsc(m.text)}" placeholder="ระบุตัวชี้วัด..." oninput="onWdpCompMetricTextChange(${ci}, ${mi}, this.value)">
                     <button type="button" class="wdp-edit-only wdp-metric-del-btn wdp-no-print" title="ลบข้อนี้" onclick="removeWdpCompMetric(${ci}, ${mi})">×</button>
@@ -16575,8 +16926,8 @@
               <span class="wdp-score-chip" style="color:${st.pct === null ? 'var(--t3)' : st.pct >= 95 ? '#059669' : '#2563EB'};background:${st.pct === null ? 'var(--slate-s)' : st.pct >= 95 ? 'var(--green-s)' : 'var(--blue-s)'};">${pctText}</span>
             </div>
             <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-              <label style="display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;color:var(--t2);cursor:pointer;">
-                <input type="checkbox" ${w.includeInKpi ? 'checked' : ''} style="accent-color:#2563EB;cursor:pointer;" onchange="toggleWdpProjectInclude(${i}, this.checked)">
+              <label style="display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;color:var(--t2);cursor:pointer;">
+                <input type="checkbox" class="wdp-check wdp-check-sm" ${w.includeInKpi ? 'checked' : ''} onchange="toggleWdpProjectInclude(${i}, this.checked)">
                 คิดใน KPI 1
               </label>
               <button type="button" onclick="gotoView('wdp'); switchWdpTab('wdp-tab-projects');" style="border:1px solid var(--blue-m);background:var(--blue-s);color:var(--blue);padding:4px 10px;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer;font-family:'Prompt',var(--fb);">
